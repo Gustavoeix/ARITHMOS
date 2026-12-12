@@ -1,6 +1,7 @@
 """Retrieve bounded structural analogies from audited project snapshots."""
 
 import heapq
+from .index import snapshot, shortlist
 from arithmos.ledger import Statement, digest, graph
 from arithmos.mathcore import Formula, implies
 
@@ -17,13 +18,18 @@ def relation(target, source, status, witness):
     return None
 
 
-def recall(ledger, project, limit=5):
+def recall(ledger, project, limit=5, *, indexed=True):
+    with snapshot(ledger.db):
+        return _recall(ledger, project, limit, indexed)
+
+
+def _recall(ledger, project, limit, indexed):
     if not 1 <= limit <= 20:
         raise ValueError("memory limit must be 1..20")
     target = Statement.model_validate(ledger.load(project)["statement"])
 
     def candidates():
-        for key in ledger.names():
+        for key in shortlist(ledger, target) if indexed else ledger.names():
             if key == project or key.startswith("@"):
                 continue
             p = ledger.load(key)

@@ -1,0 +1,29 @@
+{
+  "scope": "Synthetic fixtures only. Initial build excluded from warm lookup.",
+  "retrieval": {
+    "initial_build": 102,
+    "loads": {
+      "full_scan": 102,
+      "warm_index": 2
+    },
+    "equal": true
+  },
+  "baseline": {
+    "cases": 6,
+    "order": [
+      "slow"
+    ],
+    "completed": []
+  },
+  "adaptive": {
+    "cases": 6,
+    "order": [
+      "slow",
+      "fast",
+      "fast"
+    ],
+    "completed": [
+      "fast"
+    ]
+  }
+}

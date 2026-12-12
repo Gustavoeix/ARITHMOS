@@ -42,7 +42,7 @@ FAMILIES = {
     "branch": "add merge pause resume prune list synthesize",
     "counterexample": "search",
     "literature": "search fetch import history",
-    "memory": "recall",
+    "memory": "recall reindex search",
     "novelty": "check",
     "problem": "status discover",
     "equivalence": "search",
@@ -117,6 +117,7 @@ def campaign(l, a, cap=8):
         if not 1 <= a.explore_every <= 20:
             raise ValueError("exploration interval")
         p = dict(
+            adaptive=getattr(a, "adaptive", False),
             explore_every=a.explore_every,
             queue=ids,
             remaining=a.budget,
@@ -136,7 +137,8 @@ def campaign(l, a, cap=8):
         job = l.load(i)
         used = 0
         if job["state"] in ("READY", "PAUSED"):
-            used = advance(job, min(8, cap, p["remaining"]))
+            size = 2 if p.get("adaptive") and reason["policy"] == "pilot" else 8
+            used = advance(job, min(size, cap, p["remaining"]))
             l.save(i, job, "campaign " + k)
         p["remaining"] -= used
         if job["state"] == "PAUSED":
@@ -226,6 +228,16 @@ def execute(a):
                 and a.query.casefold()
                 in (d := l.load(i))["statement"]["original"].casefold()
             ]
+        if op == "memory search":
+            from ..modules.mnemosyne import search
+
+            return search(
+                l, a.query, a.memory_limit if a.memory_limit is not None else 5
+            )
+        if op == "memory reindex":
+            from ..modules.mnemosyne import reindex
+
+            return reindex(l)
         if op == "literature history":
             from ..modules.episteme import history
 
@@ -421,6 +433,11 @@ def main():
     parser.add_argument("--query", default="", help="offline literature keywords")
     parser.add_argument(
         "--duration", default="1h", help="foreground time cap, at most 72h"
+    )
+    parser.add_argument(
+        "--adaptive",
+        action="store_true",
+        help="rank campaign members using audited matches and remaining budget",
     )
     parser.add_argument("--explore-every", type=int, default=3)
     parser.add_argument("--model", help="explicit Codex model for paired trials only")

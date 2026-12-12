@@ -2,4 +2,6 @@
 
 from arithmos.strategies import decision
 
-__all__ = ["decision"]
+from .adaptive import rank
+
+__all__ = ["rank", "decision"]

@@ -48,6 +48,19 @@ def choose(l, p):
         return fresh, dict(policy="pilot")
     if len(p["decisions"]) % p.get("explore_every", 3) == 0:
         return q[0], dict(policy="oldest first")
+    if p.get("adaptive"):
+        from .modules.metis import rank
+
+        scores = {}
+        for key in q:
+            job = l.load(key)
+            scores[key] = rank(l, key, job, p["remaining"], score(job))
+        k = max(q, key=lambda k: scores[k]["points"])
+        return k, dict(
+            policy="adaptive-v1",
+            selected=scores[k],
+            alternatives={i: r["points"] for i, r in scores.items()},
+        )
     scores = {k: score(l.load(k)) for k in q}
     k = max(q, key=lambda k: scores[k]["points"])
     return k, dict(policy="evidence and cost v1", selected=scores[k])

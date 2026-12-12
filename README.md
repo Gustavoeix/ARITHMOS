@@ -1,4 +1,6 @@
 # ARITHMOS 1.1
+See [indexed memory and adaptive campaigns](skills/arithmos/references/commands.md#indexed-memory-and-adaptive-campaigns) for offline topic search and scheduling.
+
 See [cross-project memory, provider history and linear equations](skills/arithmos/references/commands.md#cross-project-memory-and-literature) for the latest commands.
 
 See [installation](docs/installation/README.md), [architecture](docs/architecture/README.md), [usage](docs/usage/README.md), [mathematics](docs/mathematics/README.md), [verification](docs/verification/README.md) and [development](docs/development/README.md).

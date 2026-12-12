@@ -33,3 +33,15 @@ Use `arithmos literature history --provider arxiv --query 1709.08026` for offlin
     arithmos report family
 
 Use examples/linear.json for a single right-hand side. Inputs have positive coefficients up to 10000, constant from zero through 9999 and optional family step from 1 through 9999. Both tasks consume one solver case. Each coefficient equation is audited with at most 10000 candidate values. Lean 4.12 checks the generated theorem separately. NO_AFFINE_TEMPLATE leaves other solution forms open.
+
+### Indexed memory and adaptive campaigns
+
+    arithmos memory reindex
+    arithmos memory search --query "equações diofantinas" --memory-limit 5
+    arithmos campaign create pool --members a b --budget 60 --adaptive
+    arithmos campaign overnight pool --limit 20 --duration 1m
+    arithmos campaign status pool
+
+Use existing project IDs for a and b. The first lookup builds a local SQLite index. Subsequent lookups refresh projects touched by ledger writes. Reindex after external repairs. Search requires all recognized topics and ignores unknown words. It supports a small English and Portuguese vocabulary for primality, sums of squares, Goldbach, Diophantine equations, identities, binomial moments, powers, invariants and divisibility. Topic matches are hints only.
+
+The adaptive option applies at campaign creation. Each new project gets up to two pilot cases. After pilots, periodic oldest-first turns still apply. Other turns favor affordable work and nearby rechecked counterexamples. The decision record reports the estimate and source when used. The engine still evaluates each case from the cursor. Budgets count solver cases. Indexing, auditing, ranking and verification take additional time.

@@ -1,4 +1,7 @@
 # ARITHMOS 1.1 • Autonomous research extension
+## Indexed recall and adaptive campaigns
+79 tests passed locally with both Lean versions. The optional adaptive policy and bilingual concept lookup are documented in the [command guide](skills/arithmos/references/commands.md#indexed-memory-and-adaptive-campaigns). The [synthetic comparison](benchmarks/reports/adaptive.json) covers one mixed ledger and one deliberately short campaign. Open work includes broader evaluation, proof synthesis and independent checks. Earlier entries describe their own revisions.
+
 ## Structural recall and linear equations
 MNEMOSYNE retrieves bounded structural matches from audited snapshots. It still scans projects and has no general prose understanding. EPISTEME archives provider observations with field differences and freshness. Tests simulate refresh and network failure. COMPUTATIO solves bounded natural linear equations. GENESIS synthesizes affine witnesses in one fixed template. AXIOMA checks generated Lean 4.12 proofs when compilation succeeds. No guarantee of originality or universal automation. All 74 tests passed locally. The three-query [recall check](benchmarks/reports/recall.json) is a fixture regression only. Next work includes indexed retrieval, broader retrieval evaluation, adaptive scheduling and independent proof checks.
 

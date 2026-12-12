@@ -1,5 +1,6 @@
 # Changes
 ## Unreleased
+- Indexed structural memory, added bilingual topic search and optional adaptive campaign ranking.
 - Added structural project recall, provider observation history, linear equations and affine witness synthesis with Lean checks.
 - Added claim review and revision with typed evidence receipts and dependency fingerprints.
 - Moved Python sources into src and exposed twenty scientific interfaces.
