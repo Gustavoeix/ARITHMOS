@@ -6,14 +6,15 @@ import sqlite3
 import subprocess
 from pathlib import Path
 
-from .artifacts import coverage
-from .bench import benchmark
-from .branches import ROLES, Proposal, change, frontier, synthesize
-from .context import compile_packet, prior
-from .diagnostics import inspect
-from .evolution import configure, evolution
-from .lab import laboratory
-from .ledger import (
+from ..core import DEFAULT_PROFILE
+from ..artifacts import coverage
+from ..bench import benchmark
+from ..branches import ROLES, Proposal, change, frontier, synthesize
+from ..context import compile_packet, prior
+from ..diagnostics import inspect
+from ..evolution import configure, evolution
+from ..lab import laboratory
+from ..ledger import (
     PROFILES,
     Claim,
     Ledger,
@@ -24,11 +25,11 @@ from .ledger import (
     encode,
     graph,
 )
-from .providers import Citation, fetch
-from .publication import article, dashboard
-from .scheduler import backup, choose, migrate, overnight, pause, status
-from .strategies import REGISTRY, decision, traces
-from .verify import bundle, formal, report, verify
+from ..providers import Citation, fetch
+from ..publication import article, dashboard
+from ..scheduler import backup, choose, migrate, overnight, pause, status
+from ..strategies import REGISTRY, decision, traces
+from ..verify import bundle, formal, report, verify
 
 FAMILIES = {
     "lab": "create run status retry pause stop",
@@ -159,7 +160,7 @@ def campaign(l, a, cap=8):
 def execute(a):
     c = a.command
     if c == "paired":
-        from .trials import paired
+        from ..trials import paired
 
         return paired(a.model, a.limit)
     if c == "benchmark":
@@ -386,7 +387,7 @@ def main():
     parser.add_argument(
         "--limit", type=int, default=10000, help="maximum cases this turn"
     )
-    parser.add_argument("--profile", choices=PROFILES, default="LOW")
+    parser.add_argument("--profile", choices=PROFILES, default=DEFAULT_PROFILE)
     parser.add_argument("--goal", default="AUTO")
     parser.add_argument("--strategy", choices=REGISTRY, default="AUTO")
     parser.add_argument("--rev", type=int, default=1)

@@ -1,0 +1,361 @@
+{
+  "records": [
+    {
+      "formula": {
+        "coeff": [
+          0,
+          -1,
+          1
+        ],
+        "modulus": 2,
+        "step": 1
+      },
+      "strategy": "direct",
+      "correct": true,
+      "ns20": 48202
+    },
+    {
+      "formula": {
+        "coeff": [
+          0,
+          -1,
+          1
+        ],
+        "modulus": 2,
+        "step": 1
+      },
+      "strategy": "triage+scan",
+      "correct": true,
+      "ns20": 656689
+    },
+    {
+      "formula": {
+        "coeff": [
+          0,
+          0,
+          1
+        ],
+        "modulus": 4,
+        "step": 1
+      },
+      "strategy": "direct",
+      "correct": true,
+      "ns20": 23756
+    },
+    {
+      "formula": {
+        "coeff": [
+          0,
+          0,
+          1
+        ],
+        "modulus": 4,
+        "step": 1
+      },
+      "strategy": "triage+scan",
+      "correct": true,
+      "ns20": 548496
+    },
+    {
+      "formula": {
+        "coeff": [
+          0,
+          -1,
+          0,
+          1
+        ],
+        "modulus": 6,
+        "step": 1
+      },
+      "strategy": "direct",
+      "correct": true,
+      "ns20": 50636
+    },
+    {
+      "formula": {
+        "coeff": [
+          0,
+          -1,
+          0,
+          1
+        ],
+        "modulus": 6,
+        "step": 1
+      },
+      "strategy": "triage+scan",
+      "correct": true,
+      "ns20": 519092
+    },
+    {
+      "formula": {
+        "coeff": [
+          0,
+          0,
+          1
+        ],
+        "modulus": 4,
+        "step": 2
+      },
+      "strategy": "direct",
+      "correct": true,
+      "ns20": 33610
+    },
+    {
+      "formula": {
+        "coeff": [
+          0,
+          0,
+          1
+        ],
+        "modulus": 4,
+        "step": 2
+      },
+      "strategy": "triage+scan",
+      "correct": true,
+      "ns20": 498901
+    },
+    {
+      "formula": {
+        "coeff": [
+          0,
+          -1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "modulus": 5,
+        "step": 1
+      },
+      "strategy": "direct",
+      "correct": true,
+      "ns20": 51227
+    },
+    {
+      "formula": {
+        "coeff": [
+          0,
+          -1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "modulus": 5,
+        "step": 1
+      },
+      "strategy": "triage+scan",
+      "correct": true,
+      "ns20": 435555
+    },
+    {
+      "formula": {
+        "coeff": [
+          0,
+          1,
+          1
+        ],
+        "modulus": 3,
+        "step": 1
+      },
+      "strategy": "direct",
+      "correct": true,
+      "ns20": 22984
+    },
+    {
+      "formula": {
+        "coeff": [
+          0,
+          1,
+          1
+        ],
+        "modulus": 3,
+        "step": 1
+      },
+      "strategy": "triage+scan",
+      "correct": true,
+      "ns20": 475826
+    }
+  ],
+  "evaluation": {
+    "source_queries": [
+      {
+        "query": "hensel",
+        "expected": "A Survey on Fixed Divisors",
+        "actual": [
+          "A Survey on Fixed Divisors"
+        ]
+      },
+      {
+        "query": "Nat.mul_mod",
+        "expected": "Nat.mul_mod",
+        "actual": [
+          "Nat.mul_mod"
+        ]
+      },
+      {
+        "query": "Nat.add_mod",
+        "expected": "Nat.add_mod",
+        "actual": [
+          "Nat.add_mod"
+        ]
+      },
+      {
+        "query": "Riemann hypothesis",
+        "expected": null,
+        "actual": []
+      }
+    ],
+    "precision": 1.0,
+    "missed_sources": 0,
+    "theorem_cases": [
+      {
+        "formula": {
+          "coeff": [
+            0,
+            -1,
+            1
+          ],
+          "modulus": 2,
+          "step": 1
+        },
+        "truth": true,
+        "derived": true,
+        "equivalence": true,
+        "expected_equivalence": true,
+        "full_check": true
+      },
+      {
+        "formula": {
+          "coeff": [
+            0,
+            0,
+            1
+          ],
+          "modulus": 4,
+          "step": 1
+        },
+        "truth": false,
+        "derived": false,
+        "equivalence": false,
+        "expected_equivalence": false,
+        "full_check": true
+      },
+      {
+        "formula": {
+          "coeff": [
+            0,
+            0,
+            1
+          ],
+          "modulus": 4,
+          "step": 2
+        },
+        "truth": true,
+        "derived": true,
+        "equivalence": true,
+        "expected_equivalence": true,
+        "full_check": true
+      },
+      {
+        "formula": {
+          "coeff": [
+            0,
+            -1,
+            0,
+            1
+          ],
+          "modulus": 6,
+          "step": 1
+        },
+        "truth": true,
+        "derived": true,
+        "equivalence": false,
+        "expected_equivalence": false,
+        "full_check": true
+      },
+      {
+        "formula": {
+          "coeff": [
+            0,
+            -1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "modulus": 5,
+          "step": 1
+        },
+        "truth": true,
+        "derived": false,
+        "equivalence": false,
+        "expected_equivalence": false,
+        "full_check": true
+      }
+    ],
+    "invalid_closures": 0,
+    "missed_true_by_library": 1,
+    "false_equivalences": 0,
+    "domains": [
+      {
+        "problem": {
+          "kind": "prime",
+          "a": 1,
+          "b": 1,
+          "c": 41
+        },
+        "cases": 41,
+        "correct": true,
+        "ns": 37396
+      },
+      {
+        "problem": {
+          "kind": "squares",
+          "target": 3
+        },
+        "cases": 2,
+        "correct": true,
+        "ns": 8593
+      },
+      {
+        "problem": {
+          "kind": "squares",
+          "target": 325
+        },
+        "cases": 2,
+        "correct": true,
+        "ns": 2954
+      },
+      {
+        "problem": {
+          "kind": "binomial_moment",
+          "exponent": 3
+        },
+        "cases": 4,
+        "correct": true,
+        "ns": 11998
+      },
+      {
+        "problem": {
+          "kind": "power_sum",
+          "exponent": 5
+        },
+        "cases": 7,
+        "correct": true,
+        "ns": 184078
+      },
+      {
+        "problem": {
+          "kind": "goldbach"
+        },
+        "cases": 100,
+        "correct": true,
+        "ns": 68563
+      }
+    ]
+  },
+  "matched_codex": "BLOCKED: no controlled paired model sessions or token telemetry",
+  "model_calls": 0,
+  "scope": "local known fixtures only"
+}

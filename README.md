@@ -1,4 +1,6 @@
 # ARITHMOS 1.1
+See [installation](docs/installation/README.md), [architecture](docs/architecture/README.md), [usage](docs/usage/README.md), [mathematics](docs/mathematics/README.md), [verification](docs/verification/README.md) and [development](docs/development/README.md).
+
 An offline-first mathematical research ledger and Codex Skill. The executable domains cover polynomial divisibility, primality of quadratic values, sums of two squares, power sums, binomial moments and finite Goldbach searches. Other questions can be recorded and explored manually. Read IMPLEMENTATION_STATUS.md for scope and evidence.
 
 ## Start with the Skill
@@ -8,7 +10,7 @@ From the repository on Linux with Python 3.12, or inside Ubuntu on WSL2 (unteste
     . .venv/bin/activate
     python -m pip install -r requirements.lock
     python -m pip install --no-build-isolation -e .
-    python install_skill.py
+    python scripts/install_skill.py
     arithmos doctor
 
 For this Cloud workspace the local Skill is already installed. Use the following shell setup in the same environment for the tested CLI and optional Lean binary.

@@ -1,0 +1,8 @@
+# Changes
+## Unreleased
+- Moved Python sources into src and exposed twenty scientific interfaces.
+- Added packaged profile limits, Lake project, installers and categorized tests.
+- Included nested Python packages and configuration in replay exports.
+
+## 1.1.0
+See [the earlier change record](CHANGES.txt) and [laboratory guide](LABORATORIO.md) for the autonomous research extension.

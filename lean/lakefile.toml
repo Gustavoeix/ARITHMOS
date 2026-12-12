@@ -1,0 +1,5 @@
+name = "arithmos"
+defaultTargets = ["Arithmos"]
+
+[[lean_lib]]
+name = "Arithmos"

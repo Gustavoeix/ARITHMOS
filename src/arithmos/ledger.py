@@ -11,7 +11,7 @@ from .mathcore import Formula, fixed_divisor, scan, triage
 from .proofs import derivations
 from .strategies import REGISTRY, decision
 
-PROFILES = dict(ULTRA_LOW=8, LOW=32, BALANCED=128, HIGH=512, MAXIMUM=10000)
+from .core import PROFILES
 
 
 def encode(x):

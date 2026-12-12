@@ -10,5 +10,9 @@ description="Offline research ledger and exact modular discovery tools"
 license={file="LICENSE"}
 [project.scripts]
 arithmos="arithmos.cli:main"
-[tool.setuptools]
-packages=["arithmos"]
+[tool.setuptools.packages.find]
+where=["src"]
+namespaces=false
+
+[tool.setuptools.package-data]
+"arithmos.core"=["*.toml"]

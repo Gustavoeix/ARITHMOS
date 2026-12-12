@@ -234,8 +234,10 @@ def bundle(p, path, article=False):
     files["requirements.txt"] = b"pydantic==2.13.4\n"
     files["verification-receipts/lean.json"] = encode(p["receipts"]).encode()
     files["experiments/runs.json"] = encode(p["runs"]).encode()
-    for src in Path(__file__).parent.glob("*.py"):
-        files["arithmos/" + src.name] = src.read_bytes()
+    base = Path(__file__).parent
+    for pattern in ("*.py", "core/*.toml"):
+        for src in base.rglob(pattern):
+            files["arithmos/" + src.relative_to(base).as_posix()] = src.read_bytes()
     files["SHA256SUMS"] = "".join(
         sha(v) + "  " + k + "\n" for k, v in files.items()
     ).encode()
