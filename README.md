@@ -1,4 +1,8 @@
 # ARITHMOS 1.1
+[Busca de invariantes e lemas por indução simultânea](INVESTIGACAO.md)
+
+[Cálculo exato, diálogo POLYMATH e avaliação reservada](MATEMATICA.md)
+
 [Composição de métodos, provas do núcleo Lean e modelos locais](METODOS.md) inclui exemplos reproduzíveis.
 
 Leia o [guia da expedição de Erdős–Straus](EXPEDICAO.md) para reproduzir a busca, as provas e a avaliação externa com SymPy.

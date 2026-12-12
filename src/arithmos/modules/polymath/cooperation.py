@@ -38,8 +38,7 @@ def inference(request):
         return json.loads(proc.stdout)
 
 
-def cooperate(problem, paths, limit):
-    parse(problem)
+def weights(paths):
     if len(paths) != 2:
         raise ValueError("two local GGUF paths required")
     paths = [Path(p).resolve(strict=True) for p in paths]
@@ -54,6 +53,12 @@ def cooperate(problem, paths, limit):
             hashes.append(hashlib.file_digest(f, "sha256").hexdigest())
     if hashes[0] == hashes[1]:
         raise ValueError("duplicate model weights")
+    return paths, hashes
+
+
+def cooperate(problem, paths, limit):
+    parse(problem)
+    paths, hashes = weights(paths)
     runs = []
     for i, path in enumerate(paths):
         row = inference(

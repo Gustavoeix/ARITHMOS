@@ -1,4 +1,10 @@
 # ARITHMOS 1.1 • Autonomous research extension
+## Polynomial orbit investigations
+See [the research graph guide](INVESTIGACAO.md). The installed package passed 126 tests including kernel checks of five generated inductions. The nine orbit tests also passed with Mathlib v4.24.0 (f897ebcf72cd16f89ab4577d0c826cd14afaafc7), checking all five examples with both grind and ring1. The [affine regression run](benchmarks/reports/orbits.json) covers 400 generated cases and tests up to 100 states per resolved case. The method is bounded and incomplete.
+
+## Exact arithmetic and research dialogue
+The [protocol and scope](MATEMATICA.md) cover four new bounded tasks. All 117 tests passed. The two spanning-tree algorithms agreed on all 1,099 labeled simple graphs with one through five vertices. Paired Codex results are pending authentication.
+
 ## Local model cooperation and proof synthesis
 The [new interface](METODOS.md) supports higher-order implication search, specialization with typed Lean terms, kernel verification and sequential local Qwen and SmolLM2 proposals. Both live experiments were repeated. Offline replay checked five candidates across two tasks. 111 tests passed locally, including negative tests for invalid proofs and substituted objectives. The previous deterministic expeditions remain model-free. These new demonstrations do not establish unrestricted originality, universal proof search, a second trusted proof kernel or a controlled advantage over ordinary Codex. Older checkpoints describe their own builds.
 

@@ -10,6 +10,7 @@ description="Offline research ledger and exact modular discovery tools"
 license={file="LICENSE"}
 [project.optional-dependencies]
 models=["llama-cpp-python==0.3.7"]
+symbolic=["sympy==1.13.3"]
 [project.scripts]
 arithmos="arithmos.cli:main"
 [tool.setuptools.packages.find]

@@ -1,5 +1,7 @@
 # Changes
 ## Unreleased
+- Added replayable proof graphs for integer polynomial orbits, invariant loci, recursive lemma discovery, strategy transfer and Lean proof generation.
+- Added four audited exact task types, polynomial proposal and critique rounds, and a separate three-way holdout runner.
 - Added kernel expression checking, typed composition and optional local GGUF cooperation with proof replay.
 - Added checkpointed Erdős–Straus exploration, polynomial lifting, Lean coverage proofs, prime reduction and standalone verification.
 - Added opt-in residue policies learned from verified progression projects with validation, rollback and independent enumeration.

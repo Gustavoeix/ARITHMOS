@@ -22,7 +22,7 @@ def limits():
         resource.setrlimit(kind, (maximum, maximum))
 
 
-def execute(binary, args, cwd):
+def execute(binary, args, cwd, *, lean_path=None):
     kwargs = {}
     if sys.platform.startswith("linux"):
         kwargs["preexec_fn"] = limits
@@ -33,6 +33,8 @@ def execute(binary, args, cwd):
         "openin_any": "p",
         "openout_any": "p",
     }
+    if lean_path:
+        env["LEAN_PATH"] = lean_path
     if os.name == "nt":
         env["SystemRoot"] = os.environ["SystemRoot"]
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:

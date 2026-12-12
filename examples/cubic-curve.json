@@ -1,0 +1,1 @@
+{"area":"algebraic geometry","transition":{"kind":"map","first":[{"c":1,"x":1},{"c":6,"y":2},{"c":12,"y":1},{"c":8}],"second":[{"c":1,"y":1},{"c":2}]},"initial":[0,0],"goal":[{"c":1,"x":2},{"c":-1,"x":1,"y":3}]}

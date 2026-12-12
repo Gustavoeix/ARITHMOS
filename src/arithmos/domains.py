@@ -11,6 +11,7 @@ from .periodic import Progression, synthesize as periodic_search, validate_table
 from .linear import Linear, solve_linear, LinearFamily, synthesize_family
 from .identities import Identity, identity_search
 from .invention import MapTask, routes, search
+from .exact import Exact, ExactTask, METHODS
 
 
 class Spec(BaseModel):
@@ -85,12 +86,15 @@ Task = Annotated[
     | Sum
     | Moment
     | MapTask
-    | Identity,
+    | Identity
+    | ExactTask,
     Field(discriminator="kind"),
 ]
 
 
 def count(t):
+    if isinstance(t, Exact):
+        return 1
     if isinstance(t, Progression):
         return t.bound()
     if isinstance(t, (Linear, LinearFamily)):
@@ -110,6 +114,7 @@ def count(t):
 
 def plan(t):
     method, obligation = {
+        **METHODS,
         "progression": (
             "residue witness synthesis",
             "Check each base and a nonnegative jump for the full period, or find an impossible term.",
@@ -207,6 +212,8 @@ def antidifference(d):
 
 def solve(t, start, end, review=False, preference=1, table=None):
     """Return coverage end (exclusive), status, witness, certificate."""
+    if isinstance(t, Exact) and end:
+        return 1, "EXACT_RESULT", None, dict(answer=str(t.value(review)))
     if isinstance(t, Progression):
         return periodic_search(t, start, end, review, table)
     if isinstance(t, LinearFamily) and end:

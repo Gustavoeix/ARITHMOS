@@ -4,6 +4,7 @@ import os
 import re
 import sqlite3
 import subprocess
+import sys
 from pathlib import Path
 
 from ..core import DEFAULT_PROFILE
@@ -32,8 +33,10 @@ from ..strategies import REGISTRY, decision, traces
 from ..verify import bundle, formal, report, verify
 
 FAMILIES = {
+    "orbit": "search replay verify source",
+    "holdout": "seal run",
     "kernel": "verify source replay",
-    "method": "synthesize cooperate replay",
+    "method": "synthesize cooperate discuss replay",
     "expedition": "create run status inspect audit verify formalize witness export replay survey certify lift frontier",
     "lab": "create run status retry pause stop",
     "residues": "evaluate promote rollback status",
@@ -166,6 +169,50 @@ def campaign(l, a, cap=8):
 
 def execute(a):
     c = a.command
+    if c == "orbit":
+        from ..modules.polymath.orbit import investigate, replay
+        from ..modules.theoretica.orbit import certify, mathlib
+        from ..artifacts import store
+
+        def load_graph(path):
+            if not path or Path(path).stat().st_size > 1048576:
+                raise ValueError("supply JSON up to 1 MiB")
+            return json.loads(Path(path).read_bytes())
+
+        doc = load_graph(a.file)
+        if a.action == "search":
+            result = investigate(doc, load_graph(a.reuse) if a.reuse else None)
+        else:
+            result = replay(doc)
+            if a.action != "replay":
+                source = result["lean"]
+                if not source:
+                    raise ValueError("no inductive proof to formalize")
+                if a.action == "verify":
+                    result = certify(source, a.mathlib)
+                else:
+                    result = mathlib(source) if a.mathlib else source
+        if a.output:
+            store(
+                a.output,
+                (result if isinstance(result, str) else encode(result) + "\n").encode(),
+            )
+        return result
+    if c == "holdout":
+        from ..holdout import seal, evaluate
+        from ..artifacts import store
+
+        if a.action == "seal":
+            result = seal(a.limit)
+        else:
+            if not a.file or Path(a.file).stat().st_size > 8192:
+                raise ValueError("supply manifest --file")
+            result = evaluate(
+                json.loads(Path(a.file).read_bytes()), a.model, a.sympy_python
+            )
+        if a.output:
+            store(a.output, (encode(result) + "\n").encode())
+        return result
     if c in ("kernel", "method"):
         from ..modules.axioma.kernel import source, verify_term
         from ..modules.genesis.composition import certify, search
@@ -176,7 +223,11 @@ def execute(a):
             raise ValueError("supply --file up to 256 KiB")
         doc = json.loads(Path(a.file).read_bytes())
         if c == "method":
-            if a.action == "replay":
+            if a.action == "discuss":
+                from ..modules.polymath.dialogue import discuss
+
+                result = discuss(doc, a.weights or [])
+            elif a.action == "replay":
                 result = replay_methods(doc)
             elif a.action == "synthesize":
                 result = dict(certify(doc, search(doc, a.limit)), problem=doc)
@@ -483,6 +534,8 @@ def main():
     parser.add_argument("--db", default=os.getenv("ARITHMOS_DB", "arithmos.sqlite"))
     parser.add_argument("command", choices=list(FAMILIES) + SINGLE)
     parser.add_argument("args", nargs="*", help="[action] [project ID or replay path]")
+    parser.add_argument("--reuse", help="previous orbit graph")
+    parser.add_argument("--mathlib", action="store_true")
     parser.add_argument("--file", default="", help="input JSON or new export ZIP")
     parser.add_argument("--claim", default="")
     parser.add_argument("--child", default="")
@@ -512,6 +565,7 @@ def main():
         help="rank campaign members using audited matches and remaining budget",
     )
     parser.add_argument("--explore-every", type=int, default=3)
+    parser.add_argument("--sympy-python", default=sys.executable)
     parser.add_argument("--model", help="explicit Codex model for paired trials only")
     parser.add_argument("--generalize", action="store_true")
     parser.add_argument("--generate", type=int, default=0)

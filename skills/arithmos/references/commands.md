@@ -73,3 +73,9 @@ Use a new ID for this built-in question. Run `arithmos expedition create study`,
 
 ### Kernel proofs and synthesis
 Use arithmos kernel verify --file examples/kernel.json for an explicit proof. Use arithmos method synthesize --file examples/bounds.json for typed search and arithmos method replay --file evidence/composition/bounds.json to verify archived proposals without running models. Only method cooperate accepts two trusted GGUF paths with --weights. See METODOS.md for syntax, runtime and scope. A conditional proof cannot establish its assumptions. Search exhaustion leaves the claim unresolved.
+
+### Exact computations and research dialogue
+Run `arithmos project create k4 --file examples/trees.json` followed by `arithmos research start k4`. Inspect discovery.answer. EXACT_RESULT records a computation. Use `arithmos method discuss --file examples/dialogue.json --weights first.gguf second.gguf` to check proposed polynomial lemmas. See MATEMATICA.md for bounds, limitations and the opt-in holdout protocol.
+
+### Inductive research graphs
+Use `arithmos orbit search --file examples/triangle.json --output graph.json`, then `arithmos orbit replay --file graph.json` and `arithmos orbit verify --file graph.json`. Supply a successful prior graph with `--reuse` during search. See INVESTIGACAO.md for scope and Mathlib setup. Distinguish algebraic closure from a compiler receipt.
