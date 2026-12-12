@@ -70,6 +70,8 @@ def article(p):
         r"\section*{"
         + escape(
             {
+                "identity": "An integer polynomial identity",
+                "map": "An auxiliary polynomial identity",
                 "prime": "A quadratic prime conjecture",
                 "squares": "Representation by two squares",
                 "goldbach": "Goldbach's conjecture on a finite interval",

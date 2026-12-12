@@ -1,5 +1,6 @@
 import hashlib
 import io
+import os
 import shutil
 import tempfile
 import time
@@ -9,6 +10,9 @@ from pathlib import Path
 from .artifacts import coverage, store
 from .context import prior
 from .domains import lean_task
+from .identities import formal_identity
+from .integrity import allowed_logs
+from .invention import formal_map, formal_sum
 from .ledger import Statement, audit, encode, graph
 from .process import execute
 from .publication import publish
@@ -62,6 +66,12 @@ def formal(p):
 
 def generate(p):
     task = Statement.model_validate(p["statement"]).task
+    if task and task.kind == "identity":
+        return formal_identity(task, p["witness"], p["discovery"])
+    if task and task.kind == "map":
+        return formal_map(task, p["discovery"])
+    if task and task.kind == "power_sum" and p["discovery"]:
+        return formal_sum(task.exponent, p["discovery"])
     if task:
         return lean_task(task, p["witness"])
     if not p["witness"]:
@@ -88,9 +98,15 @@ def generate(p):
 
 def verify(p):
     src = formal(p)
-    lean = shutil.which("lean")
+    extended = (p["statement"].get("task") or {}).get("kind") in (
+        "map",
+        "power_sum",
+        "identity",
+    )
+    required = "4.24.0" if extended else "4.12.0"
+    lean = shutil.which(os.getenv("ARITHMOS_LEAN24", "lean") if extended else "lean")
     if not lean:
-        raise ValueError("UNAVAILABLE: lean 4.12.0")
+        raise ValueError("UNAVAILABLE: lean " + required)
     logs = []
     for _ in range(2):
         with tempfile.TemporaryDirectory() as d:
@@ -100,15 +116,12 @@ def verify(p):
                 return execute(lean, [arg], d)
 
             version = run("--version").stdout.strip()
-            if "version 4.12.0," not in version:
-                raise ValueError("expected Lean 4.12.0")
+            if f"version {required}," not in version:
+                raise ValueError(
+                    "expected Lean " + required + " (use ARITHMOS_LEAN24 for 4.24)"
+                )
             r = run("Check.lean")
-            if r.stderr or r.stdout.strip() not in {
-                "'witness' does not depend on any axioms",
-                "'result' does not depend on any axioms",
-                "'result' depends on axioms: [propext, Quot.sound]",
-                "'result' depends on axioms: [propext]",
-            }:
+            if r.stderr or r.stdout.strip() not in allowed_logs(p["witness"], extended):
                 raise ValueError("axiom audit failed")
             logs.append(r.stdout.strip())
     return dict(
@@ -176,6 +189,8 @@ def report(p):
         lines.extend(["## Local lemma search", encode(t)])
     lines.extend(
         [
+            "## Origin and strategy",
+            encode(dict(origin=p.get("origin"), policy=p.get("policy_version"))),
             "## Coverage",
             encode(coverage(p["runs"])),
             "## Sources",
@@ -195,14 +210,23 @@ def bundle(p, path, article=False):
         "state.json": encode(p).encode(),
         "report.md": report(p).encode(),
         "graph.dot": graph(p)["dot"].encode(),
-        "README.txt": b"Install pydantic==2.13.4 in Python 3.12. Run python -m arithmos.cli replay state.json. For formal receipts put Lean 4.12.0 on PATH. Review code before running.",
+        "README.txt": b"Install pydantic==2.13.4 in Python 3.12. Run python -m arithmos.cli replay state.json. For formal receipts put Lean 4.12.0 on PATH or set ARITHMOS_LEAN24 to the Lean 4.24.0 executable for map, identity and power_sum. Review code before running.",
     }
     if (
-        p["witness"] and (p["statement"].get("task") or {}).get("kind") != "goldbach"
-    ) or (
-        p["statement"]["formula"]
-        and p["status"] != "UNRESOLVED"
-        and p["statement"]["formula"]["modulus"] <= 32
+        (
+            p["discovery"]
+            and (p["statement"].get("task") or {}).get("kind")
+            in ("map", "power_sum", "identity")
+        )
+        or (
+            p["witness"]
+            and (p["statement"].get("task") or {}).get("kind") != "goldbach"
+        )
+        or (
+            p["statement"]["formula"]
+            and p["status"] != "UNRESOLVED"
+            and p["statement"]["formula"]["modulus"] <= 32
+        )
     ):
         files["Check.lean"] = formal(p).encode()
     if article:

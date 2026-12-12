@@ -1,0 +1,1 @@
+{"original":"Verify the two-square product identity over integers.","source":"Brahmagupta–Fibonacci identity","task":{"kind":"identity","left":"(x**2+y**2)*(z**2+w**2)","right":"(x*z-y*w)**2+(x*w+y*z)**2"}}

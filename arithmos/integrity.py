@@ -11,7 +11,7 @@ class Receipt(BaseModel):
     statement: str
     proof_sha256: str
     formal_sha256: str
-    kernel: str = Field(pattern=r"^Lean \(version 4\.12\.0,")
+    kernel: str = Field(pattern=r"^Lean \(version 4\.(12|24)\.0,")
     command: Literal["lean Check.lean"]
     exit_status: Literal[0]
     mathlib: None
@@ -21,6 +21,23 @@ class Receipt(BaseModel):
     scope: Literal["generated formula only"]
     time_ns: int = Field(gt=0)
     independent_kernel: Literal[False]
+
+
+def allowed_logs(witness, extended):
+    name = "witness" if witness else "result"
+    allowed = {f"'{name}' does not depend on any axioms"}
+    if not witness:
+        allowed.update(
+            {
+                "'result' depends on axioms: [propext, Quot.sound]",
+                "'result' depends on axioms: [propext]",
+            }
+        )
+        if extended:
+            allowed.add(
+                "'result' depends on axioms: [propext, Classical.choice, Quot.sound]"
+            )
+    return allowed
 
 
 def check_receipts(p):
@@ -33,17 +50,21 @@ def check_receipts(p):
     statement = hashlib.sha256(
         src.split("theorem ")[-1].split(" := by")[0].encode()
     ).hexdigest()
-    name = "witness" if p["witness"] else "result"
-    allowed = {f"'{name}' does not depend on any axioms"}
-    if name == "result":
-        allowed.update(
-            {
-                "'result' depends on axioms: [propext, Quot.sound]",
-                "'result' depends on axioms: [propext]",
-            }
-        )
+    allowed = allowed_logs(
+        p["witness"],
+        (p["statement"].get("task") or {}).get("kind")
+        in ("map", "power_sum", "identity"),
+    )
     for record in p["receipts"]:
         r = Receipt.model_validate(record)
+        required = (
+            "4.24.0"
+            if (p["statement"].get("task") or {}).get("kind")
+            in ("map", "power_sum", "identity")
+            else "4.12.0"
+        )
+        if f"version {required}," not in r.kernel:
+            raise ValueError("wrong verifier")
         if (
             (r.statement, r.proof_sha256, r.formal_sha256)
             != (p["lock"], proof, statement)

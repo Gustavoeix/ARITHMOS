@@ -1,3 +1,21 @@
+# ARITHMOS 1.1 • Autonomous research extension
+
+This extension continues 1dbe519. Read LABORATORIO.md for a runnable Portuguese guide and evidence/autonomy for checked artifacts. CHANGES.txt lists this increment and FILES.txt covers the package. Older checkpoints below describe their own versions only.
+
+**IMPLEMENTED_AND_TESTED**. Local lab scheduling with case and duration limits, interruption, restart and blocking. Rational coefficient synthesis, independent residual checks, parameter generalization, Lean 4.24.0 for polynomial identities, maps and sums of powers. Conditional strategy promotion with evaluation fingerprints, explicit activation and rollback. Existing Lean 4.12.0 workflows retained. The installed Skill launcher was exercised. 60 unittest cases passed with both Lean versions on Linux, including tampering, missing verifier, regression veto and activation reversal. All 13 supported power-sum exponents from zero through twelve compiled during a separate sweep.
+
+The benchmark lab generated eight maps and inferred two parameterized identities. A second lab repeated the eight maps under the evaluated policy. Five example projects exercised the additional methods. The final database contains 23 checked projects including repeats, three labs and a policy registry. Seven ZIPs were unpacked and replayed with manifest checks. The active policy was restored to baseline-v1 in the demonstration database. No existing user policy was changed. The validation count decreased from 28 to 24 attempted templates on eight reserved tasks. A template is one degree and sign combination. This limited experiment does not establish faster execution generally.
+
+**PARTIALLY_IMPLEMENTED**. Autonomous exploration is bounded to supported tasks and the companion family generator. The system synthesizes instruments within a polynomial ansatz. It does not establish originality or scientific priority. The formal grammar supports integer polynomial equalities rather than general arbitrary theorems. Mathematical results of the demonstration are consistent with known identities. Strategic improvement is limited to sign search order, with no self-modifying code.
+
+**IMPLEMENTED_NOT_TESTED**. Other operating systems, automatic selection in an independent Codex conversation and multi-day operation remain untested.
+
+**UNAVAILABLE / BLOCKED**. No independent proof kernel or broad novelty certification. The earlier matched model comparison remains blocked by CLI authentication. All new research runs were local deterministic processes with zero model calls.
+
+**PLANNED**. Expand the transformation grammar beyond polynomial maps, add independent proof checking and held-out validation families, and evaluate larger datasets before any broader optimization. Continue enforcing verification gates. See SECURITY.md for trust assumptions and process limits.
+
+---
+
 # ARITHMOS 1.1 • current engineering checkpoint
 
 **PARTIALLY_IMPLEMENTED**. This work extends ad1d669. The previous checkpoint follows for provenance. Current ownership is in ARCHITECTURE_DECISIONS.md. All created and modified paths appear in CHANGES.txt. FILES.txt inventories the release.

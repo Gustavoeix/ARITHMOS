@@ -64,6 +64,7 @@ def inspect(db):
         workspace_writable=writable,
         mandatory_failures=fatal,
         lean=shutil.which("lean"),
+        lean24=shutil.which(os.environ.get("ARITHMOS_LEAN24", "lean-4.24.0")),
         lake=shutil.which("lake"),
         mathlib_checkout=(Path(".lake/packages/mathlib/Mathlib").is_dir()),
         optional_python={

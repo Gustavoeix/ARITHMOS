@@ -7,6 +7,9 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .identities import Identity, identity_search
+from .invention import MapTask, routes, search
+
 
 class Spec(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -70,10 +73,17 @@ def moment(d):
     )
 
 
-Task = Annotated[Prime | Squares | Goldbach | Sum | Moment, Field(discriminator="kind")]
+Task = Annotated[
+    Prime | Squares | Goldbach | Sum | Moment | MapTask | Identity,
+    Field(discriminator="kind"),
+]
 
 
 def count(t):
+    if isinstance(t, Identity):
+        return t.size()
+    if isinstance(t, MapTask):
+        return len(routes(t))
     if isinstance(t, Squares):
         return math.isqrt(t.target // 2) + 1
     if isinstance(t, Sum):
@@ -85,6 +95,14 @@ def count(t):
 
 def plan(t):
     method, obligation = {
+        "identity": (
+            "Cartesian interpolation",
+            "Verify the full degree grid or exhibit unequal values.",
+        ),
+        "map": (
+            "auxiliary polynomial synthesis",
+            "Check all residual coefficients or a complete interpolation grid. Exhausting the specified degrees does not rule out other methods.",
+        ),
         "prime": (
             "trial division",
             "A prime prefix cannot establish the universal assertion.",
@@ -160,8 +178,12 @@ def antidifference(d):
     )
 
 
-def solve(t, start, end, review=False):
+def solve(t, start, end, review=False, preference=1):
     """Return coverage end (exclusive), status, witness, certificate."""
+    if isinstance(t, Identity):
+        return identity_search(t, start, end)
+    if isinstance(t, MapTask):
+        return search(t, start, end, preference)
     if isinstance(t, (Sum, Moment)) and end == count(t):
         return (
             end,
@@ -227,7 +249,7 @@ def advance_task(p, t, limit):
     start = p["cursor"]
     stop = min(p["budget"], start + limit, count(t) or 10000)
     now = time.perf_counter_ns()
-    end, status, w, proof = solve(t, start, stop)
+    end, status, w, proof = solve(t, start, stop, preference=p.get("preference", 1))
     p["runs"].append(
         dict(
             start=start,
@@ -238,6 +260,10 @@ def advance_task(p, t, limit):
             barrier=plan(t)["obligations"][0] if status == "UNRESOLVED" else None,
         )
     )
+    if isinstance(t, MapTask):
+        p["runs"][-1]["templates"] = [
+            list(x) for x in routes(t, p.get("preference", 1))[start:end]
+        ]
     p.update(
         cursor=end,
         status=status,
@@ -270,8 +296,12 @@ def review_task(p, t, cap, encode):
             raise ValueError("gap or invalid run")
         if r["end"] > end or r.get("samples") != samples(t, pos, r["end"]):
             raise ValueError("sample mismatch")
+        if isinstance(t, MapTask) and r.get("templates") != [
+            list(x) for x in routes(t, p.get("preference", 1))[pos : r["end"]]
+        ]:
+            raise ValueError("strategy mismatch")
         pos = r["end"]
-    if pos != end or encode(solve(t, 0, end, True)) != encode(
+    if pos != end or encode(solve(t, 0, end, True, p.get("preference", 1))) != encode(
         [end, p["status"], p["witness"], p["discovery"]]
     ):
         raise ValueError("invalid certificate")

@@ -11,6 +11,8 @@ from .bench import benchmark
 from .branches import ROLES, Proposal, change, frontier, synthesize
 from .context import compile_packet, prior
 from .diagnostics import inspect
+from .evolution import configure, evolution
+from .lab import laboratory
 from .ledger import (
     PROFILES,
     Claim,
@@ -29,6 +31,8 @@ from .strategies import REGISTRY, decision, traces
 from .verify import bundle, formal, report, verify
 
 FAMILIES = {
+    "lab": "create run status retry pause stop",
+    "evolution": "evaluate promote rollback status",
     "project": "create list inspect",
     "research": "overnight start status pause resume stop rank",
     "claim": "add inspect audit",
@@ -185,6 +189,8 @@ def execute(a):
         migrate(l.db)
     if c == "backup":
         return backup(l, a.file)
+    if c == "lab" and a.action == "run":
+        return overnight(l, "@!lab-" + name(a.id), a, laboratory)
     if a.action == "overnight":
         return overnight(l, ("@" if c == "campaign" else "") + name(a.id), a, campaign)
     with l.db:
@@ -195,6 +201,11 @@ def execute(a):
             return dashboard(l, a.file)
         if c == "init":
             return dict(database=a.db, schema=1)
+        if c == "lab":
+            name(a.id)
+            return laboratory(l, a)
+        if c == "evolution":
+            return evolution(l, a.action, a.version)
         if c == "campaign":
             return campaign(l, a)
         op = c + " " + a.action if c in FAMILIES else c
@@ -222,6 +233,7 @@ def execute(a):
                 a.goal,
                 a.strategy,
             )
+            configure(l, p)
             l.save(k, p, op, True)
             return packet(p)
         p = l.load(k)
@@ -384,6 +396,9 @@ def main():
     )
     parser.add_argument("--explore-every", type=int, default=3)
     parser.add_argument("--model", help="explicit Codex model for paired trials only")
+    parser.add_argument("--generalize", action="store_true")
+    parser.add_argument("--generate", type=int, default=0)
+    parser.add_argument("--version", default="")
     a = parser.parse_args()
     a.action = ""
     if a.command in FAMILIES:

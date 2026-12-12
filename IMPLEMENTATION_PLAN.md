@@ -8,3 +8,6 @@ Initial inspection found an empty workspace without a Git checkout or inherited 
 
 ## Continuation
 Preserve ad1d669 and schema-1 locks. Extend the shared verification paths first, then cover provider metadata, live scheduler budgets, domain-specific proof checks, model role handoffs, paired evaluation and publication. Revalidate saved projects and repeat exports outside the checkout. See the current checkpoint and evidence/continued for results.
+
+## Autonomous laboratory
+Extend the previous engine in place. Test synthesis on affine and nonlinear recurrences, independently verify parameter generalizations, exercise formal receipts for arbitrary supported polynomial inputs and inductive sums, evaluate candidate ordering on disjoint data and demonstrate rollback. Results are recorded in IMPLEMENTATION_STATUS.md.

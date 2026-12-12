@@ -8,8 +8,12 @@ from .sources import literature
 def prior(p, query=""):
     refs = p.get("sources", [])
     hits = literature(query, refs)
+    latest = {
+        r["url"]: max(a.get("expires", 0) for a in refs if a["url"] == r["url"])
+        for r in refs
+    }
     hits["expired"] = [
-        r["url"] for r in refs if r.get("expires", float("inf")) <= time.time()
+        r["url"] for r in refs if "expires" in r and latest[r["url"]] <= time.time()
     ]
     hits["unavailable"] = p.get("failures", [])
     hits["review"] = "verify primary sources and correspondence before publication"

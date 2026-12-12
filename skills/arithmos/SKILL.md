@@ -13,3 +13,5 @@ Use the active conversation for mathematical reasoning. Run scripts/run.sh from 
 6. Create a checkpoint, export to a fresh ZIP, and give the user the lock, scope, coverage, evidence, gaps and exact resume command. Require human approval for external publication. Do not schedule background model calls.
 
 For prime polynomials, sums of squares, power sums, binomial moments, Goldbach, literature providers, proof branches, campaigns or publication, load references/extended.md before choosing the task. Open the strategy index only for relevant roles. A registry entry or a report from another model is a lead. Only checkable evidence can establish a mathematical result.
+
+For autonomous research, method synthesis, map invariants, symbolic identities or strategic learning, load references/laboratory.md. Use the recorded version of each verifier. Review the fitted law separately from the generating cases and state the exact scope of every certificate.

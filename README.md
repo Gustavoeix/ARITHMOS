@@ -99,3 +99,15 @@ Claims may include a formula in addition to text. The derived CHECKED field appl
 Install TeX Live with LaTeX, geometry, xcolor, amsmath and T1 fonts for PDF generation. Source-only drafts work without pdflatex. The local dashboard needs a web browser. The snapshot contains all project statements and evidence, so keep it private. No analytics or submission service is included. Run python -m unittest discover -s tests -v from this directory.
 
 Only after authorizing separate calls, an authenticated Codex CLI can be tested with `arithmos paired --model MODEL_ID --limit 2`. Even limits from two through six bound the number of invocations. The first failure ends the run. Both arms use the same model, low effort, read-only session and 45-second subprocess timeout. The assisted arm receives a deterministic witness. The outcome measures answer extraction on public quadratic examples, with heavy contamination risk. It cannot establish general research effectiveness. The CLI must supply authentication itself. Do not place credentials in project files.
+
+## Autonomous laboratory and polynomial proof backend
+
+See [LABORATORIO.md](LABORATORIO.md) for the reproducible workflow, results and limits. The English Skill guide is [laboratory.md](skills/arithmos/references/laboratory.md). The new local generator can synthesize polynomial auxiliary functions, fit parameterized identities across projects and verify them. The project uses two pinned Lean releases. Keep Lean 4.12.0 on PATH for legacy tasks. Set ARITHMOS_LEAN24 to the executable of Lean 4.24.0 for map, identity and power_sum tasks. Run the full test suite with both available. Optional compiler tests skip when absent.
+
+    export ARITHMOS_LEAN24=/workspace/work/lean-4.24.0-linux/bin/lean
+    arithmos lab create series --generate 8 --generalize --budget 500 --profile HIGH
+    arithmos lab run series --duration 10m
+    arithmos lab status series
+    arithmos evolution evaluate
+
+The last command evaluates a candidate only. Approval and rollback are separate commands. Timing or token improvements cannot be inferred from search counts.
