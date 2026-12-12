@@ -1,4 +1,13 @@
 # ARITHMOS 1.1 • Autonomous research extension
+## Local model cooperation and proof synthesis
+The [new interface](METODOS.md) supports higher-order implication search, specialization with typed Lean terms, kernel verification and sequential local Qwen and SmolLM2 proposals. Both live experiments were repeated. Offline replay checked five candidates across two tasks. 111 tests passed locally, including negative tests for invalid proofs and substituted objectives. The previous deterministic expeditions remain model-free. These new demonstrations do not establish unrestricted originality, universal proof search, a second trusted proof kernel or a controlled advantage over ordinary Codex. Older checkpoints describe their own builds.
+
+## Local Erdős–Straus investigation
+The installed package passed 100 tests with Lean 4.12 and 4.24. The [research guide](EXPEDICAO.md) distinguishes polynomial identities, finite coverage and the open universal question. The base search, two complementary surveys, replay and a separate SymPy check ran locally. Programmatic roles share the runtime. Independent external model sessions, human peer review, general method invention and arbitrary theorem verification remain outside these results.
+
+## Controlled residue reuse
+91 local tests passed. The [experiment](benchmarks/reports/residues.json) checked 492 synthetic probes against enumeration, including 218 refutations. A separate CLI exercise verified promotion, rollback and replay of an exported project after rollback. Activation remains explicit. See the [commands](skills/arithmos/references/commands.md#controlled-residue-reuse).
+
 ## Periodic witness synthesis
 GENESIS supports a linked progression question after affine failure. Lean 4.12 compiled the general reduction and concrete positive and negative examples. The installed suite passed 86 tests locally, including 1,728 small parameter combinations checked by enumeration. The parity example was exported, its manifest checked and the archive replayed outside the checkout. The solver uses a bounded family of constructions and makes no claim of scientific novelty.
 

@@ -1,5 +1,7 @@
 """Public axioma interface."""
 
-from arithmos.verify import verify, generate
+from arithmos.verify import generate, verify
 
-__all__ = ["verify", "generate"]
+from .kernel import verify_term
+
+__all__ = ["generate", "verify", "verify_term"]

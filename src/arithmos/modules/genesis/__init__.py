@@ -1,20 +1,21 @@
 """Public genesis interface."""
 
 from arithmos.branches import synthesize
-
 from arithmos.linear import LinearFamily, synthesize_family
-
 from arithmos.periodic import (
-    evaluate_progression,
     Progression,
-    synthesize as periodic_search,
+    evaluate_progression,
 )
+from arithmos.periodic import synthesize as periodic_search
+
+from .composition import search as compose
 
 __all__ = [
+    "LinearFamily",
     "Progression",
+    "compose",
     "evaluate_progression",
     "periodic_search",
-    "LinearFamily",
-    "synthesize_family",
     "synthesize",
+    "synthesize_family",
 ]

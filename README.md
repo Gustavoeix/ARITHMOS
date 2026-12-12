@@ -1,4 +1,8 @@
 # ARITHMOS 1.1
+[Composição de métodos, provas do núcleo Lean e modelos locais](METODOS.md) inclui exemplos reproduzíveis.
+
+Leia o [guia da expedição de Erdős–Straus](EXPEDICAO.md) para reproduzir a busca, as provas e a avaliação externa com SymPy.
+
 See [periodic witnesses](skills/arithmos/references/commands.md#periodic-witnesses) to extend an unsuccessful affine search and verify its new question.
 
 See [indexed memory and adaptive campaigns](skills/arithmos/references/commands.md#indexed-memory-and-adaptive-campaigns) for offline topic search and scheduling.

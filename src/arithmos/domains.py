@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .periodic import Progression, synthesize as periodic_search
+from .periodic import Progression, synthesize as periodic_search, validate_table
 from .linear import Linear, solve_linear, LinearFamily, synthesize_family
 from .identities import Identity, identity_search
 from .invention import MapTask, routes, search
@@ -205,10 +205,10 @@ def antidifference(d):
     )
 
 
-def solve(t, start, end, review=False, preference=1):
+def solve(t, start, end, review=False, preference=1, table=None):
     """Return coverage end (exclusive), status, witness, certificate."""
     if isinstance(t, Progression):
-        return periodic_search(t, start, end, review)
+        return periodic_search(t, start, end, review, table)
     if isinstance(t, LinearFamily) and end:
         return synthesize_family(t, review)
     if isinstance(t, Linear) and end:
@@ -282,7 +282,9 @@ def advance_task(p, t, limit):
     start = p["cursor"]
     stop = min(p["budget"], start + limit, count(t) or 10000)
     now = time.perf_counter_ns()
-    end, status, w, proof = solve(t, start, stop, preference=p.get("preference", 1))
+    end, status, w, proof = solve(
+        t, start, stop, preference=p.get("preference", 1), table=p.get("residues")
+    )
     p["runs"].append(
         dict(
             start=start,
@@ -312,6 +314,10 @@ def advance_task(p, t, limit):
 
 
 def review_task(p, t, cap, encode):
+    if "residues" in p:
+        if not isinstance(t, Progression):
+            raise ValueError("wrong residue domain")
+        validate_table(t, p["residues"])
     end = p["cursor"]
     if (
         p["triage"] != plan(t)

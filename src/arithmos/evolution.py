@@ -43,6 +43,12 @@ def registry(l):
 
 def configure(l, p):
     t = Statement.model_validate(p["statement"]).task
+    from .periodic import Progression
+
+    if isinstance(t, Progression):
+        from .residue_policy import attach
+
+        attach(l, p, t)
     if isinstance(t, MapTask):
         state = registry(l)
         version = state["active"]

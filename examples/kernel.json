@@ -1,0 +1,4 @@
+{
+  "goal": ["pi","n",["const","Nat"],["app",["const","Eq",1],["const","Nat"],["app",["const","Nat.add"],["var","n"],["nat",0]],["var","n"]]],
+  "proof": ["lam","n",["const","Nat"],["app",["const","Eq.refl",1],["const","Nat"],["var","n"]]]
+}

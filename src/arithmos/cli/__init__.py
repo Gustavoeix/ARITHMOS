@@ -32,7 +32,11 @@ from ..strategies import REGISTRY, decision, traces
 from ..verify import bundle, formal, report, verify
 
 FAMILIES = {
+    "kernel": "verify source replay",
+    "method": "synthesize cooperate replay",
+    "expedition": "create run status inspect audit verify formalize witness export replay survey certify lift frontier",
     "lab": "create run status retry pause stop",
+    "residues": "evaluate promote rollback status",
     "evolution": "evaluate promote rollback status",
     "project": "create list inspect extend witness",
     "research": "overnight start status pause resume stop rank",
@@ -162,6 +166,42 @@ def campaign(l, a, cap=8):
 
 def execute(a):
     c = a.command
+    if c in ("kernel", "method"):
+        from ..modules.axioma.kernel import source, verify_term
+        from ..modules.genesis.composition import certify, search
+        from ..modules.polymath.cooperation import cooperate, replay_methods
+        from ..artifacts import store
+
+        if not a.file or Path(a.file).stat().st_size > 262144:
+            raise ValueError("supply --file up to 256 KiB")
+        doc = json.loads(Path(a.file).read_bytes())
+        if c == "method":
+            if a.action == "replay":
+                result = replay_methods(doc)
+            elif a.action == "synthesize":
+                result = dict(certify(doc, search(doc, a.limit)), problem=doc)
+            else:
+                result = cooperate(doc, a.weights or [], a.limit)
+        elif a.action == "source":
+            result = source(doc)
+        elif a.action == "verify":
+            result = dict(document=doc, receipt=verify_term(doc))
+        else:
+            result = verify_term(doc["document"])
+            if result != doc["receipt"]:
+                raise ValueError("kernel receipt mismatch")
+        if a.output:
+            store(
+                a.output,
+                (
+                    (result if isinstance(result, str) else encode(result)) + "\n"
+                ).encode(),
+            )
+        return result
+    if c == "expedition" and a.action == "replay":
+        from ..modules.polymath.expedition import replay
+
+        return replay(a.id)
     if c == "paired":
         from ..trials import paired
 
@@ -191,6 +231,10 @@ def execute(a):
     l = Ledger(a.db)
     with l.db:
         migrate(l.db)
+    if c == "expedition":
+        from ..modules.polymath.expedition import command
+
+        return command(l, a, name(a.id))
     if c == "backup":
         return backup(l, a.file)
     if c == "lab" and a.action == "run":
@@ -208,6 +252,10 @@ def execute(a):
         if c == "lab":
             name(a.id)
             return laboratory(l, a)
+        if c == "residues":
+            from ..residue_policy import manage
+
+            return manage(l, a.action, a.version, [name(i) for i in a.members or []])
         if c == "evolution":
             return evolution(l, a.action, a.version)
         if c == "campaign":
@@ -275,6 +323,7 @@ def execute(a):
                 source=f"Relaxed affine constraint from {k} lock {p['lock']}",
             )
             new = create(statement, a.profile, a.budget, "DISCOVER")
+            configure(l, new)
             l.save(child, new, op, True)
             return packet(new)
         if op == "proof frontier":
@@ -467,6 +516,8 @@ def main():
     parser.add_argument("--generalize", action="store_true")
     parser.add_argument("--generate", type=int, default=0)
     parser.add_argument("--version", default="")
+    parser.add_argument("--output", help="new file for kernel or method results")
+    parser.add_argument("--weights", nargs=2, help="two trusted local GGUF files")
     a = parser.parse_args()
     a.action = ""
     if a.command in FAMILIES:

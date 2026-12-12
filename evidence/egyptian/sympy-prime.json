@@ -1,0 +1,16 @@
+{
+  "sympy": "1.13.3",
+  "sha256": {
+    "study.json": "d24657706e1d1e185005649c70185ba1a6c6a1cff74d47ea1e0273a222020a26",
+    "prime.json": "8e4e11f414862dab3345b00f707c2662e611ad75f3034ca532b6ee09c22acf8d"
+  },
+  "identities": 231,
+  "classes": 9204,
+  "interval": [
+    2,
+    1000000
+  ],
+  "covered": 999999,
+  "scaled": 490,
+  "missing": []
+}

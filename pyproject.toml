@@ -8,6 +8,8 @@ requires-python=">=3.11"
 dependencies=["pydantic==2.13.4"]
 description="Offline research ledger and exact modular discovery tools"
 license={file="LICENSE"}
+[project.optional-dependencies]
+models=["llama-cpp-python==0.3.7"]
 [project.scripts]
 arithmos="arithmos.cli:main"
 [tool.setuptools.packages.find]

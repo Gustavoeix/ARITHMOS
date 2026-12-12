@@ -1,0 +1,10 @@
+{
+  "givens": {
+    "first": ["Input", "Intermediate"],
+    "second": ["Intermediate", "Result"],
+    "unused": ["Unknown", "Result"],
+    "alternate": ["Input", "Auxiliary"],
+    "finish": ["Auxiliary", "Result"]
+  },
+  "target": ["Input", "Result"]
+}

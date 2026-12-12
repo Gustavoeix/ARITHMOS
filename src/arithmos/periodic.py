@@ -32,15 +32,40 @@ def pair(t, value, review):
     return solve_linear(Linear(kind="linear", a=t.a, b=t.b, c=value))[2]
 
 
-def synthesize(t, start, end, review=False):
+def validate_table(t, table):
+    if type(table) is not dict or len(table) > t.b:
+        raise ValueError("invalid residue table")
+    for r, x in table.items():
+        if (
+            type(x) is not int
+            or not 0 <= x < t.b // gcd(t.a, t.b)
+            or str((t.a * x) % t.b) != r
+        ):
+            raise ValueError("invalid canonical residue")
+
+
+def synthesize(t, start, end, review=False, table=None, metrics=None):
+    if table is None or review:
+        table = {}
+    validate_table(t, table)
+
+    def lookup(value):
+        x = table.get(str(value % t.b))
+        if x is not None:
+            remainder = value - t.a * x
+            return dict(x=x, y=remainder // t.b) if remainder >= 0 else None
+        if metrics is not None:
+            metrics["calls"] += 1
+        return pair(t, value, review)
+
     for i in range(start, end):
         value = t.c + t.step * i
-        if pair(t, value, review) is None:
+        if lookup(value) is None:
             return i + 1, "REFUTED", None, dict(n=i, value=value)
         m = i + 1
-        slope = pair(t, t.step * m, review)
+        slope = lookup(t.step * m)
         if slope:
-            bases = [pair(t, t.c + t.step * r, review) for r in range(m)]
+            bases = [lookup(t.c + t.step * r) for r in range(m)]
             if None in bases:
                 raise ValueError("invalid progression prefix")
             return (

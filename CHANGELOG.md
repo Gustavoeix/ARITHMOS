@@ -1,5 +1,8 @@
 # Changes
 ## Unreleased
+- Added kernel expression checking, typed composition and optional local GGUF cooperation with proof replay.
+- Added checkpointed Erdős–Straus exploration, polynomial lifting, Lean coverage proofs, prime reduction and standalone verification.
+- Added opt-in residue policies learned from verified progression projects with validation, rollback and independent enumeration.
 - Added residue-based witness synthesis, linked progression projects, witness evaluation and Lean checks for solutions and counterexamples.
 - Indexed structural memory, added bilingual topic search and optional adaptive campaign ranking.
 - Added structural project recall, provider observation history, linear equations and affine witness synthesis with Lean checks.

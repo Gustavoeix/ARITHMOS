@@ -58,3 +58,18 @@ The adaptive option applies at campaign creation. Each new project gets up to tw
 The parent asks for one affine pair. After NO_AFFINE_TEMPLATE, extend creates a distinct question about existence for every natural index. It records the original project ID and statement hash. The child may use different formulas on each residue class. The example gives x=50 and y=1 at index 101. Witness evaluation reads an audited solution and accepts up to 100 decimal digits. Use verify separately for Lean 4.12 verification.
 
 Direct task input uses {"kind":"progression","a":2,"b":3,"c":2,"step":1}. Positive a and b are at most 16, c ranges from 0 to 1000, and step ranges from 1 to 100. Each case checks one base and a possible jump. A low budget can leave the project unresolved. REFUTED records an impossible index and right-hand side under discovery.
+
+### Controlled residue reuse
+
+    arithmos residues evaluate --members first second
+    arithmos residues status
+    arithmos residues promote --version HASH
+    arithmos residues rollback --version baseline-v1
+
+Supply 2–32 distinct successful progression projects with Lean receipts. Evaluation reruns Lean and records a proposal. Review the totals and eligibility before explicitly promoting its version hash. Promotion repeats evaluation and rejects changed evidence, changed code or regressions. Use status to inspect earlier versions. Rollback changes the default for future projects. Existing projects retain their own tables and can be replayed offline. The original map policy uses the separate evolution commands.
+
+### Erdős–Straus expedition
+Use a new ID for this built-in question. Run `arithmos expedition create study`, then `arithmos expedition run study --limit 28` for a pilot. Check status and resume with `arithmos expedition run study`. Run `arithmos expedition audit study` for deterministic replay and `arithmos expedition verify study` for the Lean proof with explicit exceptions. Use `arithmos expedition frontier study --limit 1000000 --file prime.json` for a finite prime survey and `arithmos expedition certify study --file prime.json` to check every generated family. Treat finite coverage and infinite polynomial families separately. The repository guide EXPEDICAO.md describes the evidence and remaining limits.
+
+### Kernel proofs and synthesis
+Use arithmos kernel verify --file examples/kernel.json for an explicit proof. Use arithmos method synthesize --file examples/bounds.json for typed search and arithmos method replay --file evidence/composition/bounds.json to verify archived proposals without running models. Only method cooperate accepts two trusted GGUF paths with --weights. See METODOS.md for syntax, runtime and scope. A conditional proof cannot establish its assumptions. Search exhaustion leaves the claim unresolved.
