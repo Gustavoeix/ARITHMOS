@@ -1,0 +1,24 @@
+{
+  "scope": "three fixed modular queries only",
+  "precision_at_1": 1.0,
+  "rows": [
+    {
+      "query": "q1",
+      "project": "cubic",
+      "relation": "implies",
+      "correct": true
+    },
+    {
+      "query": "q2",
+      "project": "refutation",
+      "relation": "rechecked_counterexample",
+      "correct": true
+    },
+    {
+      "query": "q3",
+      "project": "square",
+      "relation": "equivalent",
+      "correct": true
+    }
+  ]
+}

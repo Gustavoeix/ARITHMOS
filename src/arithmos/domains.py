@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .linear import Linear, solve_linear, LinearFamily, synthesize_family
 from .identities import Identity, identity_search
 from .invention import MapTask, routes, search
 
@@ -74,12 +75,22 @@ def moment(d):
 
 
 Task = Annotated[
-    Prime | Squares | Goldbach | Sum | Moment | MapTask | Identity,
+    LinearFamily
+    | Linear
+    | Prime
+    | Squares
+    | Goldbach
+    | Sum
+    | Moment
+    | MapTask
+    | Identity,
     Field(discriminator="kind"),
 ]
 
 
 def count(t):
+    if isinstance(t, (Linear, LinearFamily)):
+        return 1
     if isinstance(t, Identity):
         return t.size()
     if isinstance(t, MapTask):
@@ -95,6 +106,14 @@ def count(t):
 
 def plan(t):
     method, obligation = {
+        "linear_family": (
+            "affine witness synthesis",
+            "Match constant and linear coefficients independently. Failure excludes only natural affine templates.",
+        ),
+        "linear": (
+            "reduced modular inverse",
+            "After gcd reduction the least nonnegative x must satisfy a*x ≤ c. Audit by enumeration.",
+        ),
         "identity": (
             "Cartesian interpolation",
             "Verify the full degree grid or exhibit unequal values.",
@@ -180,6 +199,10 @@ def antidifference(d):
 
 def solve(t, start, end, review=False, preference=1):
     """Return coverage end (exclusive), status, witness, certificate."""
+    if isinstance(t, LinearFamily) and end:
+        return synthesize_family(t, review)
+    if isinstance(t, Linear) and end:
+        return solve_linear(t, review)
     if isinstance(t, Identity):
         return identity_search(t, start, end)
     if isinstance(t, MapTask):

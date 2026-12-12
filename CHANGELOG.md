@@ -1,5 +1,6 @@
 # Changes
 ## Unreleased
+- Added structural project recall, provider observation history, linear equations and affine witness synthesis with Lean checks.
 - Added claim review and revision with typed evidence receipts and dependency fingerprints.
 - Moved Python sources into src and exposed twenty scientific interfaces.
 - Added packaged profile limits, Lake project, installers and categorized tests.

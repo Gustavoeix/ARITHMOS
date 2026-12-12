@@ -2,4 +2,6 @@
 
 from arithmos.ledger import Ledger, graph
 
-__all__ = ["Ledger", "graph"]
+from .recall import recall
+
+__all__ = ["Ledger", "graph", "recall"]

@@ -2,4 +2,6 @@
 
 from arithmos.context import prior
 
-__all__ = ["prior"]
+from .archive import history
+
+__all__ = ["prior", "history"]

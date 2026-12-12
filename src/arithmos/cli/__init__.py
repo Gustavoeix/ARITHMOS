@@ -41,7 +41,8 @@ FAMILIES = {
     "proof": "search audit verify frontier",
     "branch": "add merge pause resume prune list synthesize",
     "counterexample": "search",
-    "literature": "search fetch import",
+    "literature": "search fetch import history",
+    "memory": "recall",
     "novelty": "check",
     "problem": "status discover",
     "equivalence": "search",
@@ -225,6 +226,10 @@ def execute(a):
                 and a.query.casefold()
                 in (d := l.load(i))["statement"]["original"].casefold()
             ]
+        if op == "literature history":
+            from ..modules.episteme import history
+
+            return history(l.db, a.provider, a.query)
         k = name(a.id)
         if op == "project create":
             p = create(
@@ -277,8 +282,15 @@ def execute(a):
             return record
         if op == "novelty check":
             return dict(novelty="UNKNOWN", assessment=prior(p), local=t)
-        if op == "packet":
-            return packet(p) | compile_packet(p, a.claim)
+        if op in ("memory recall", "packet"):
+            from ..modules.mnemosyne import recall
+
+            if op == "memory recall":
+                return recall(l, k, a.memory_limit if a.memory_limit is not None else 5)
+            result = packet(p) | compile_packet(p, a.claim)
+            if a.memory_limit is not None:
+                result["memory"] = recall(l, k, a.memory_limit)
+            return result
         if op == "research rank":
             if not t:
                 raise ValueError("manual assessment required")
@@ -391,6 +403,7 @@ def main():
     parser.add_argument("args", nargs="*", help="[action] [project ID or replay path]")
     parser.add_argument("--file", default="", help="input JSON or new export ZIP")
     parser.add_argument("--claim", default="")
+    parser.add_argument("--memory-limit", type=int)
     parser.add_argument("--expected", help="claim fingerprint from claim review")
     parser.add_argument("--role", choices=ROLES, default="forward")
     parser.add_argument(

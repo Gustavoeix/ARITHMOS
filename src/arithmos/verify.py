@@ -66,6 +66,18 @@ def formal(p):
 
 def generate(p):
     task = Statement.model_validate(p["statement"]).task
+    if task and task.kind == "linear_family":
+        from .linear import formal_family
+
+        if p["status"] != "AFFINE_WITNESSES":
+            raise ValueError("no affine witnesses")
+        return formal_family(task, p["discovery"])
+    if task and task.kind == "linear":
+        from .linear import formal_linear
+
+        if p["status"] not in ("EXISTENCE_WITNESS", "NO_SOLUTION"):
+            raise ValueError("solve before formalizing")
+        return formal_linear(task, p["witness"])
     if task and task.kind == "identity":
         return formal_identity(task, p["witness"], p["discovery"])
     if task and task.kind == "map":
@@ -121,7 +133,12 @@ def verify(p):
                     "expected Lean " + required + " (use ARITHMOS_LEAN24 for 4.24)"
                 )
             r = run("Check.lean")
-            if r.stderr or r.stdout.strip() not in allowed_logs(p["witness"], extended):
+            if r.stderr or r.stdout.strip() not in allowed_logs(
+                p["witness"],
+                extended
+                or (p["statement"].get("task") or {}).get("kind")
+                in ("linear", "linear_family"),
+            ):
                 raise ValueError("axiom audit failed")
             logs.append(r.stdout.strip())
     return dict(
@@ -213,7 +230,12 @@ def bundle(p, path, article=False):
         "README.txt": b"Install pydantic==2.13.4 in Python 3.12. Run python -m arithmos.cli replay state.json. For formal receipts put Lean 4.12.0 on PATH or set ARITHMOS_LEAN24 to the Lean 4.24.0 executable for map, identity and power_sum. Review code before running.",
     }
     if (
-        (
+        p["status"] == "AFFINE_WITNESSES"
+        or (
+            (p["statement"].get("task") or {}).get("kind") == "linear"
+            and p["status"] == "NO_SOLUTION"
+        )
+        or (
             p["discovery"]
             and (p["statement"].get("task") or {}).get("kind")
             in ("map", "power_sum", "identity")

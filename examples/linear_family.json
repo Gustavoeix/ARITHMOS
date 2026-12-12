@@ -1,0 +1,1 @@
+{"original":"Find natural affine witnesses x(n), y(n) for 6x(n) + 10y(n) = 16 + 22n for every natural n including zero.","source":"local example","task":{"kind":"linear_family","a":6,"b":10,"c":16,"step":22}}

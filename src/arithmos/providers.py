@@ -100,6 +100,9 @@ def fetch(db, provider, key):
     db.execute(
         "CREATE TABLE IF NOT EXISTS source_cache(url TEXT PRIMARY KEY, provider TEXT, at REAL, data TEXT)"
     )
+    from .modules.episteme.archive import migrate_cache, remember
+
+    migrate_cache(db)
     now = time.time()
     prev = db.execute("SELECT at,data FROM source_cache WHERE url=?", (url,)).fetchone()
     if prev and 0 <= now - prev[0] < 86400:
@@ -130,6 +133,7 @@ def fetch(db, provider, key):
             attempt=now,
         )
     record.update(retrieved=now, expires=now + 86400)
+    remember(db, record)
     db.execute(
         "INSERT OR REPLACE INTO source_cache VALUES (?,?,?,?)",
         (url, provider, now, json.dumps(record)),

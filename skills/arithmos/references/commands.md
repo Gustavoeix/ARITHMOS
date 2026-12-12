@@ -20,3 +20,16 @@ Run `arithmos claim review q` to compare source wording and canonical text, then
     arithmos claim revise q --claim note1 --file revised.json --expected FINGERPRINT
 
 Use the latest fingerprint for note1. Preserve every required dependency and assumption. The command reports affected descendants and their previous and current status. Stale edits, cycles and changes to existing formulas are rejected. Use a fresh ID for an alternative formula. Free-text evidence is a citation only. CHECKED applies to the encoded claim. Verify wording independently.
+
+### Cross-project memory and literature
+Use `arithmos memory recall q --memory-limit 5` for structural matches. Use `arithmos packet q --memory-limit 3` to include them alongside project context. The optional limit is 1–20. The lookup reads the latest audited snapshot of each local project. It returns project identifiers, hashes, status and task or polynomial relations. A counterexample is evaluated again on the target. A match never changes proof status. Treat identical task families as analogies. Context byte counts cover the original context field only.
+
+Use `arithmos literature history --provider arxiv --query 1709.08026` for offline observations. Explicit literature fetch saves successful responses for reuse over 24 hours. The first access migrates the last known response per URL. Earlier overwritten records cannot be recovered. Review changed metadata before citing. Changes alone cannot establish a mathematical contradiction.
+
+### Linear Diophantine problems
+    arithmos project create family --file examples/linear_family.json
+    arithmos research start family
+    arithmos verify family
+    arithmos report family
+
+Use examples/linear.json for a single right-hand side. Inputs have positive coefficients up to 10000, constant from zero through 9999 and optional family step from 1 through 9999. Both tasks consume one solver case. Each coefficient equation is audited with at most 10000 candidate values. Lean 4.12 checks the generated theorem separately. NO_AFFINE_TEMPLATE leaves other solution forms open.

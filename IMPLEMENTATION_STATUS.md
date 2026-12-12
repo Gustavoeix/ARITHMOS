@@ -1,4 +1,7 @@
 # ARITHMOS 1.1 • Autonomous research extension
+## Structural recall and linear equations
+MNEMOSYNE retrieves bounded structural matches from audited snapshots. It still scans projects and has no general prose understanding. EPISTEME archives provider observations with field differences and freshness. Tests simulate refresh and network failure. COMPUTATIO solves bounded natural linear equations. GENESIS synthesizes affine witnesses in one fixed template. AXIOMA checks generated Lean 4.12 proofs when compilation succeeds. No guarantee of originality or universal automation. All 74 tests passed locally. The three-query [recall check](benchmarks/reports/recall.json) is a fixture regression only. Next work includes indexed retrieval, broader retrieval evaluation, adaptive scheduling and independent proof checks.
+
 
 ## Part XV and evidence review
 Item 67 now has a src layout, twenty shared-service interfaces, categorized tests, packaged profiles, installation scripts, Lake library, benchmark runner and contributor documentation. Linux installation and 67 tests passed with Lean 4.12 and 4.24. Native PowerShell installation remains untested. The new claim review and revise commands bind computed evidence to its dependency chain, reject stale edits and report dependent status changes. Human review remains necessary for noncanonical prose. The next work includes versioned provider caching, conflict reporting and retrieval precision tests. The older checkpoints below describe earlier revisions.

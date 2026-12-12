@@ -19,6 +19,8 @@ SECURITY.md
 benchmarks/problems/modular.json
 benchmarks/protocols/README.md
 benchmarks/reports/baseline.json
+benchmarks/reports/recall.json
+benchmarks/runners/recall.py
 benchmarks/runners/run.py
 configs/balanced.toml
 configs/default.toml
@@ -143,6 +145,8 @@ examples/cube.json
 examples/erdos.json
 examples/goldbach.json
 examples/identity.json
+examples/linear.json
+examples/linear_family.json
 examples/manual.json
 examples/moment.json
 examples/newton.json
@@ -229,6 +233,7 @@ src/arithmos/integrity.py
 src/arithmos/invention.py
 src/arithmos/lab.py
 src/arithmos/ledger.py
+src/arithmos/linear.py
 src/arithmos/literature/__init__.py
 src/arithmos/mathcore.py
 src/arithmos/modules/__init__.py
@@ -241,12 +246,14 @@ src/arithmos/modules/computatio/__init__.py
 src/arithmos/modules/daedalus/__init__.py
 src/arithmos/modules/dialectica/__init__.py
 src/arithmos/modules/episteme/__init__.py
+src/arithmos/modules/episteme/archive.py
 src/arithmos/modules/evolutio/__init__.py
 src/arithmos/modules/genesis/__init__.py
 src/arithmos/modules/heuristica/__init__.py
 src/arithmos/modules/logos/__init__.py
 src/arithmos/modules/metis/__init__.py
 src/arithmos/modules/mnemosyne/__init__.py
+src/arithmos/modules/mnemosyne/recall.py
 src/arithmos/modules/morphosis/__init__.py
 src/arithmos/modules/oikonomia/__init__.py
 src/arithmos/modules/polymath/__init__.py
@@ -270,8 +277,10 @@ src/arithmos/verification/__init__.py
 src/arithmos/verify.py
 tests/integration/__init__.py
 tests/integration/test_extension.py
+tests/integration/test_memory.py
 tests/mathematical/__init__.py
 tests/mathematical/test_discovery.py
+tests/mathematical/test_linear.py
 tests/regression/__init__.py
 tests/regression/test_layout.py
 tests/security/__init__.py
