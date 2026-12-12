@@ -2,4 +2,6 @@
 
 from arithmos.integrity import check_receipts
 
-__all__ = ["check_receipts"]
+from arithmos.review import ClaimReceipt, review, revise
+
+__all__ = ["check_receipts", "ClaimReceipt", "review", "revise"]

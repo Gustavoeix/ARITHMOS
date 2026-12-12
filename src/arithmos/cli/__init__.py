@@ -36,7 +36,7 @@ FAMILIES = {
     "evolution": "evaluate promote rollback status",
     "project": "create list inspect",
     "research": "overnight start status pause resume stop rank",
-    "claim": "add inspect audit",
+    "claim": "add inspect audit review revise",
     "experiment": "run list inspect coverage",
     "proof": "search audit verify frontier",
     "branch": "add merge pause resume prune list synthesize",
@@ -323,6 +323,19 @@ def execute(a):
             p["claims"][cid] = Claim.model_validate_json(
                 Path(a.file).read_bytes()
             ).model_dump()
+        elif op in ("claim review", "claim revise"):
+            from ..review import review, revise
+
+            if op == "claim review":
+                return review(p)
+            p, changes = revise(
+                p,
+                name(a.claim),
+                a.expected,
+                Claim.model_validate_json(Path(a.file).read_bytes()),
+            )
+            l.save(k, p, op)
+            return changes
         elif op == "claim inspect":
             return p["claims"][a.claim]
         elif op in ("claim audit", "proof audit"):
@@ -378,6 +391,7 @@ def main():
     parser.add_argument("args", nargs="*", help="[action] [project ID or replay path]")
     parser.add_argument("--file", default="", help="input JSON or new export ZIP")
     parser.add_argument("--claim", default="")
+    parser.add_argument("--expected", help="claim fingerprint from claim review")
     parser.add_argument("--role", choices=ROLES, default="forward")
     parser.add_argument(
         "--provider", choices=["arxiv", "crossref", "erdos"], default="arxiv"

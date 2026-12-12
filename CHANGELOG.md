@@ -1,5 +1,6 @@
 # Changes
 ## Unreleased
+- Added claim review and revision with typed evidence receipts and dependency fingerprints.
 - Moved Python sources into src and exposed twenty scientific interfaces.
 - Added packaged profile limits, Lake project, installers and categorized tests.
 - Included nested Python packages and configuration in replay exports.

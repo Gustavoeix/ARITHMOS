@@ -1,5 +1,9 @@
 # ARITHMOS 1.1 • Autonomous research extension
 
+## Part XV and evidence review
+Item 67 now has a src layout, twenty shared-service interfaces, categorized tests, packaged profiles, installation scripts, Lake library, benchmark runner and contributor documentation. Linux installation and 67 tests passed with Lean 4.12 and 4.24. Native PowerShell installation remains untested. The new claim review and revise commands bind computed evidence to its dependency chain, reject stale edits and report dependent status changes. Human review remains necessary for noncanonical prose. The next work includes versioned provider caching, conflict reporting and retrieval precision tests. The older checkpoints below describe earlier revisions.
+
+
 This extension continues 1dbe519. Read LABORATORIO.md for a runnable Portuguese guide and evidence/autonomy for checked artifacts. CHANGES.txt lists this increment and FILES.txt covers the package. Older checkpoints below describe their own versions only.
 
 **IMPLEMENTED_AND_TESTED**. Local lab scheduling with case and duration limits, interruption, restart and blocking. Rational coefficient synthesis, independent residual checks, parameter generalization, Lean 4.24.0 for polynomial identities, maps and sums of powers. Conditional strategy promotion with evaluation fingerprints, explicit activation and rollback. Existing Lean 4.12.0 workflows retained. The installed Skill launcher was exercised. 60 unittest cases passed with both Lean versions on Linux, including tampering, missing verifier, regression veto and activation reversal. All 13 supported power-sum exponents from zero through twelve compiled during a separate sweep.
