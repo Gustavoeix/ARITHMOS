@@ -1,0 +1,51 @@
+test_bad_proof (test_core.TestCore.test_bad_proof) ... ok
+test_bench (test_core.TestCore.test_bench) ... ok
+test_campaign (test_core.TestCore.test_campaign) ... ok
+test_composition (test_core.TestCore.test_composition) ... ok
+test_dependency (test_core.TestCore.test_dependency) ... ok
+test_discover (test_core.TestCore.test_discover) ... ok
+test_domain (test_core.TestCore.test_domain) ... ok
+test_equivalence (test_core.TestCore.test_equivalence) ... ok
+test_lean (test_core.TestCore.test_lean) ... ok
+test_limits (test_core.TestCore.test_limits) ... ok
+test_literature (test_core.TestCore.test_literature) ... ok
+test_lock (test_core.TestCore.test_lock) ... ok
+test_missing_premise (test_core.TestCore.test_missing_premise) ... ok
+test_positive (test_core.TestCore.test_positive) ... ok
+test_refute (test_core.TestCore.test_refute) ... ok
+test_reject_injected_correspondence (test_core.TestCore.test_reject_injected_correspondence) ... ok
+test_replay (test_core.TestCore.test_replay) ... ok
+test_rollback (test_core.TestCore.test_rollback) ... ok
+test_skill (test_core.TestCore.test_skill) ... ok
+test_sweep (test_core.TestCore.test_sweep) ... ok
+test_article (test_extension.Integration.test_article) ... ok
+test_budget (test_extension.Integration.test_budget) ... ok
+test_dashboard (test_extension.Integration.test_dashboard) ... ok
+test_duration (test_extension.Integration.test_duration) ... ok
+test_fetch (test_extension.Integration.test_fetch) ... ok
+test_interrupt (test_extension.Integration.test_interrupt) ... ok
+test_no_model (test_extension.Integration.test_no_model) ... ok
+test_parsing (test_extension.Integration.test_parsing) ... ok
+test_recovery (test_extension.Integration.test_recovery) ... ok
+test_branch (test_extension.Math.test_branch) ... ok
+test_claim_closure (test_extension.Math.test_claim_closure) ... ok
+test_euler (test_extension.Math.test_euler) ... ok
+test_formal_unavailable (test_extension.Math.test_formal_unavailable) ... ok
+test_moments (test_extension.Math.test_moments) ... ok
+test_no_fake_proof (test_extension.Math.test_no_fake_proof) ... ok
+test_partial (test_extension.Math.test_partial) ... ok
+test_power (test_extension.Math.test_power) ... ok
+test_receipts (test_extension.Math.test_receipts) ... ok
+test_scope (test_extension.Math.test_scope) ... ok
+test_score (test_extension.Math.test_score) ... ok
+test_squares (test_extension.Math.test_squares) ... ok
+test_universal (test_extension.Math.test_universal) ... ok
+test_cache_invalidation (test_extension.Policy.test_cache_invalidation) ... ok
+test_doctor (test_extension.Policy.test_doctor) ... ok
+test_presets (test_extension.Policy.test_presets) ... ok
+test_ranges (test_extension.Policy.test_ranges) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 5.453s
+
+OK

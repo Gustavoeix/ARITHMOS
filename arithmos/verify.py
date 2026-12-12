@@ -1,12 +1,17 @@
 import hashlib
+import io
 import shutil
-import subprocess
 import tempfile
 import time
 import zipfile
 from pathlib import Path
 
+from .artifacts import coverage, store
+from .context import prior
+from .domains import lean_task
 from .ledger import Statement, audit, encode, graph
+from .process import execute
+from .publication import publish
 
 
 def sha(data):
@@ -52,6 +57,13 @@ theorem result : ∀ n : Nat, n % {f.step} = 0 → {lhs} % {m} = 0 := by
 
 def formal(p):
     audit(p)
+    return generate(p)
+
+
+def generate(p):
+    task = Statement.model_validate(p["statement"]).task
+    if task:
+        return lean_task(task, p["witness"])
     if not p["witness"]:
         if p["status"] not in (
             "NEWTON_CERTIFICATE",
@@ -85,15 +97,7 @@ def verify(p):
             Path(d, "Check.lean").write_text(src)
 
             def run(arg):
-                return subprocess.run(
-                    [str(Path(lean).absolute()), arg],
-                    cwd=d,
-                    env={"PATH": "/usr/bin:/bin"},
-                    timeout=20,
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                )
+                return execute(lean, [arg], d)
 
             version = run("--version").stdout.strip()
             if "version 4.12.0," not in version:
@@ -116,7 +120,7 @@ def verify(p):
         exit_status=0,
         mathlib=None,
         dependencies=["Init"],
-        sandbox="fresh cwd only",
+        sandbox="fresh cwd, process timeout, Linux resource limits",
         logs=logs,
         scope="generated formula only",
         time_ns=time.time_ns(),
@@ -127,6 +131,7 @@ def verify(p):
 def report(p):
     audit(p)
     f = Statement.model_validate(p["statement"]).formula
+    task = Statement.model_validate(p["statement"]).task
     t = p["triage"]
     lines = [
         "# ARITHMOS 1.1 research record",
@@ -134,11 +139,22 @@ def report(p):
         encode(p["statement"]["original"]),
         p["lock"],
         "## Scope",
-        f.text() if f else "Manual only",
+        f.text() if f else task.text() if task else "Manual only",
         "Correspondence to the original wording is unreviewed. Literature status and originality remain uncertain.",
         "## Executable result",
         p["status"],
     ]
+    if task:
+        lines.extend(
+            [
+                "## Scope of computation",
+                t["method"],
+                f"Indices [0, {p['cursor']})"
+                + (" with n = 2i+4" if task.kind == "goldbach" else ""),
+                t["obligations"][0],
+                encode(p["discovery"] or p["witness"] or {}),
+            ]
+        )
     if f:
         lines.extend(
             [
@@ -160,6 +176,10 @@ def report(p):
         lines.extend(["## Local lemma search", encode(t)])
     lines.extend(
         [
+            "## Coverage",
+            encode(coverage(p["runs"])),
+            "## Sources",
+            encode(prior(p)),
             "## Dependency review",
             encode(graph(p)),
             "## Formal receipts",
@@ -170,23 +190,34 @@ def report(p):
     return "\n\n".join(lines) + "\n"
 
 
-def bundle(p, path):
+def bundle(p, path, article=False):
     files = {
         "state.json": encode(p).encode(),
         "report.md": report(p).encode(),
         "graph.dot": graph(p)["dot"].encode(),
         "README.txt": b"Install pydantic==2.13.4 in Python 3.12. Run python -m arithmos.cli replay state.json. For formal receipts put Lean 4.12.0 on PATH. Review code before running.",
     }
-    if p["witness"] or (
-        p["status"] != "UNRESOLVED" and p["statement"]["formula"]["modulus"] <= 32
+    if (
+        p["witness"] and (p["statement"].get("task") or {}).get("kind") != "goldbach"
+    ) or (
+        p["statement"]["formula"]
+        and p["status"] != "UNRESOLVED"
+        and p["statement"]["formula"]["modulus"] <= 32
     ):
         files["Check.lean"] = formal(p).encode()
+    if article:
+        files.update(publish(p))
+    files["requirements.txt"] = b"pydantic==2.13.4\n"
+    files["verification-receipts/lean.json"] = encode(p["receipts"]).encode()
+    files["experiments/runs.json"] = encode(p["runs"]).encode()
     for src in Path(__file__).parent.glob("*.py"):
         files["arithmos/" + src.name] = src.read_bytes()
     files["SHA256SUMS"] = "".join(
         sha(v) + "  " + k + "\n" for k, v in files.items()
     ).encode()
-    with zipfile.ZipFile(path, "x", zipfile.ZIP_DEFLATED) as z:
+    contents = io.BytesIO()
+    with zipfile.ZipFile(contents, "w", zipfile.ZIP_DEFLATED) as z:
         for k, v in files.items():
             z.writestr(k, v)
-    return sha(Path(path).read_bytes())
+    store(path, contents.getvalue())
+    return sha(contents.getvalue())

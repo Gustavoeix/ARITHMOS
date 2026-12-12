@@ -2,13 +2,15 @@ import argparse
 import json
 import os
 import re
-import shutil
 import sqlite3
 import subprocess
-import sys
 from pathlib import Path
 
+from .artifacts import coverage
 from .bench import benchmark
+from .branches import ROLES, Proposal, change, frontier, synthesize
+from .context import compile_packet, prior
+from .diagnostics import inspect
 from .ledger import (
     PROFILES,
     Claim,
@@ -20,30 +22,38 @@ from .ledger import (
     encode,
     graph,
 )
-from .sources import literature
+from .providers import Citation, fetch
+from .publication import article, dashboard
+from .scheduler import backup, choose, migrate, overnight, pause, status
+from .strategies import REGISTRY, decision, traces
 from .verify import bundle, formal, report, verify
 
 FAMILIES = {
     "project": "create list inspect",
-    "research": "start status pause resume stop rank",
+    "research": "overnight start status pause resume stop rank",
     "claim": "add inspect audit",
-    "experiment": "run list inspect",
-    "proof": "search audit verify",
+    "experiment": "run list inspect coverage",
+    "proof": "search audit verify frontier",
+    "branch": "add merge pause resume prune list synthesize",
     "counterexample": "search",
-    "literature": "search",
+    "literature": "search fetch import",
     "novelty": "check",
     "problem": "status discover",
     "equivalence": "search",
     "implication": "search",
     "checkpoint": "create list restore",
     "publish": "prepare",
-    "campaign": "create status pause resume stop",
+    "campaign": "overnight create status pause resume stop",
 }
 SINGLE = [
     "init",
+    "backup",
+    "dashboard",
     "doctor",
     "config",
+    "strategies",
     "benchmark",
+    "paired",
     "formalize",
     "verify",
     "report",
@@ -59,17 +69,18 @@ def name(k):
     return k
 
 
-def packet(p):
+def packet(p, claim=""):
     return dict(
         sha256=p["lock"],
         goal=p["goal"],
+        strategy=p.get("strategy", "AUTO"),
         state=p["state"],
         formula_status=p["status"],
         correspondence=p["correspondence"],
         tested=p["cursor"],
         remaining=p["budget"] - p["cursor"],
         witness=p["witness"],
-        pending_claims=len(p["claims"]),
+        pending_claims=len(graph(p)["unresolved"]),
         novelty="UNKNOWN",
         next_step="review evidence"
         if p["state"] in ("DONE", "EXHAUSTED", "STOPPED")
@@ -77,7 +88,7 @@ def packet(p):
     )
 
 
-def campaign(l, a):
+def campaign(l, a, cap=8):
     k = "@" + name(a.id)
     if a.action == "create":
         ids = a.members
@@ -89,28 +100,43 @@ def campaign(l, a):
         ):
             raise ValueError("invalid campaign")
         for i in ids:
-            if not l.load(name(i))["triage"]:
+            job = l.load(name(i))
+            if not job["triage"] or job["goal"] not in (
+                "AUTO",
+                "SOLVE",
+                "REFUTE",
+                "DISCOVER",
+            ):
                 raise ValueError("requires formula")
-        p = dict(queue=ids, remaining=a.budget, state="READY", decisions=[])
+        if not 1 <= a.explore_every <= 20:
+            raise ValueError("exploration interval")
+        p = dict(
+            explore_every=a.explore_every,
+            queue=ids,
+            remaining=a.budget,
+            state="READY",
+            decisions=[],
+        )
         l.save(k, p, "create", True)
         return p
     p = l.load(k)
     if a.action == "status":
-        return p
+        return p | dict(worker=status(l.db, k))
     if p["state"] in ("STOPPED", "DONE", "EXHAUSTED"):
         raise ValueError("terminal")
     if a.action == "resume":
-        i = p["queue"].pop(0)
+        i, reason = choose(l, p)
+        p["queue"].remove(i)
         job = l.load(i)
         used = 0
         if job["state"] in ("READY", "PAUSED"):
-            used = advance(job, min(8, p["remaining"]))
+            used = advance(job, min(8, cap, p["remaining"]))
             l.save(i, job, "campaign " + k)
         p["remaining"] -= used
         if job["state"] == "PAUSED":
             p["queue"].append(i)
         p["decisions"].append(
-            dict(project=i, pilot=used, reason="round robin", result=job["state"])
+            dict(project=i, pilot=used, reason=reason, result=job["state"])
         )
         p["state"] = (
             "DONE"
@@ -120,6 +146,7 @@ def campaign(l, a):
             else "PAUSED"
         )
     else:
+        pause(l.db, k)
         p["state"] = {"stop": "STOPPED", "pause": "PAUSED"}[a.action]
     l.save(k, p, a.action)
     return p
@@ -127,18 +154,14 @@ def campaign(l, a):
 
 def execute(a):
     c = a.command
+    if c == "paired":
+        from .trials import paired
+
+        return paired(a.model, a.limit)
     if c == "benchmark":
         return benchmark()
     if c == "doctor":
-        return dict(
-            python=sys.version,
-            sqlite=sqlite3.sqlite_version,
-            lean=shutil.which("lean"),
-            codex=shutil.which("codex"),
-            free_bytes=shutil.disk_usage(".").free,
-            model="active conversation only",
-            network="offline",
-        )
+        return inspect(a.db)
     if c == "config":
         return PROFILES
     if c == "replay":
@@ -159,7 +182,17 @@ def execute(a):
         return packet(p)
     l = Ledger(a.db)
     with l.db:
+        migrate(l.db)
+    if c == "backup":
+        return backup(l, a.file)
+    if a.action == "overnight":
+        return overnight(l, ("@" if c == "campaign" else "") + name(a.id), a, campaign)
+    with l.db:
         l.db.execute("BEGIN IMMEDIATE")
+        if c == "strategies":
+            return traces(l)
+        if c == "dashboard":
+            return dashboard(l, a.file)
         if c == "init":
             return dict(database=a.db, schema=1)
         if c == "campaign":
@@ -167,6 +200,19 @@ def execute(a):
         op = c + " " + a.action if c in FAMILIES else c
         if op == "project list":
             return l.names()
+        if op == "problem discover":
+            return [
+                dict(
+                    project=i,
+                    lock=d["lock"],
+                    original=d["statement"]["original"],
+                    result=d["status"],
+                )
+                for i in l.names()
+                if not i.startswith("@")
+                and a.query.casefold()
+                in (d := l.load(i))["statement"]["original"].casefold()
+            ]
         k = name(a.id)
         if op == "project create":
             p = create(
@@ -174,17 +220,57 @@ def execute(a):
                 a.profile,
                 a.budget,
                 a.goal,
+                a.strategy,
             )
             l.save(k, p, op, True)
             return packet(p)
         p = l.load(k)
         t = p["triage"]
+        if op == "proof frontier":
+            return frontier(p, a.role)
+        if op == "branch list":
+            return p.get("branches", {})
+        if c == "branch":
+            b = (
+                synthesize(p)
+                if a.action == "synthesize"
+                else Proposal.model_validate_json(Path(a.file).read_bytes())
+                if a.action in ("add", "merge")
+                else None
+            )
+            item = change(
+                p, "add" if a.action == "synthesize" else a.action, name(a.claim), b
+            )
+            l.save(k, p, op)
+            return item
         if op == "literature search":
-            return literature(a.query)
+            return prior(p, a.query)
+        if op in ("literature fetch", "literature import"):
+            record = (
+                fetch(l.db, a.provider, a.query)
+                if op.endswith("fetch")
+                else Citation.model_validate_json(
+                    Path(a.file).read_bytes()
+                ).model_dump()
+            )
+            refs = p.setdefault(
+                "failures" if "unavailable" in record else "sources", []
+            )
+            if record not in refs:
+                if len(refs) >= 100:
+                    raise ValueError("source cap")
+                refs.append(record)
+                l.save(k, p, op)
+            return record
+        if op == "novelty check":
+            return dict(novelty="UNKNOWN", assessment=prior(p), local=t)
+        if op == "packet":
+            return packet(p) | compile_packet(p, a.claim)
         if op == "research rank":
             if not t:
                 raise ValueError("manual assessment required")
             return dict(
+                policy=decision(p),
                 cost=t["tractability"],
                 significance=t["significance"],
                 novelty=t["novelty"],
@@ -193,14 +279,15 @@ def execute(a):
             return [e for e in (t or {}).get("edges", []) if e["equivalent"]]
         if op == "project inspect":
             return p
-        if op in ("packet", "research status"):
-            return packet(p)
-        if op in (
-            "problem status",
-            "problem discover",
-            "implication search",
-            "novelty check",
-        ):
+        if op == "research status":
+            return packet(p) | dict(worker=status(l.db, k))
+        if op == "problem status":
+            return dict(
+                literature=prior(p),
+                executable=p["status"],
+                correspondence=p["correspondence"],
+            )
+        if op == "implication search":
             if not t:
                 raise ValueError("UNAVAILABLE: formula required for local search")
             return t
@@ -227,6 +314,8 @@ def execute(a):
             return p["claims"][a.claim]
         elif op in ("claim audit", "proof audit"):
             return graph(p)
+        elif op == "experiment coverage":
+            return coverage(p["runs"])
         elif op in ("experiment list", "experiment inspect"):
             return p["runs"]
         elif op in (
@@ -242,6 +331,7 @@ def execute(a):
         elif op in ("research pause", "research stop"):
             if p["state"] not in ("PAUSED", "READY"):
                 raise ValueError("terminal")
+            pause(l.db, k)
             p["state"] = "PAUSED" if a.action == "pause" else "STOPPED"
         elif op in ("verify", "proof verify"):
             p["receipts"].append(verify(p))
@@ -249,7 +339,13 @@ def execute(a):
             return p["receipts"][-1]
         elif op == "formalize":
             return formal(p)
-        elif op in ("report", "publish prepare"):
+        elif op == "publish prepare":
+            return (
+                dict(sha256=bundle(p, a.file, True), human_approval_required=True)
+                if a.file
+                else article(p)
+            )
+        elif op == "report":
             return report(p)
         elif op == "export":
             return dict(sha256=bundle(p, a.file))
@@ -269,6 +365,10 @@ def main():
     parser.add_argument("args", nargs="*", help="[action] [project ID or replay path]")
     parser.add_argument("--file", default="", help="input JSON or new export ZIP")
     parser.add_argument("--claim", default="")
+    parser.add_argument("--role", choices=ROLES, default="forward")
+    parser.add_argument(
+        "--provider", choices=["arxiv", "crossref", "erdos"], default="arxiv"
+    )
     parser.add_argument("--members", nargs="+")
     parser.add_argument("--budget", type=int, default=100, help="total scan cases")
     parser.add_argument(
@@ -276,8 +376,14 @@ def main():
     )
     parser.add_argument("--profile", choices=PROFILES, default="LOW")
     parser.add_argument("--goal", default="AUTO")
+    parser.add_argument("--strategy", choices=REGISTRY, default="AUTO")
     parser.add_argument("--rev", type=int, default=1)
     parser.add_argument("--query", default="", help="offline literature keywords")
+    parser.add_argument(
+        "--duration", default="1h", help="foreground time cap, at most 72h"
+    )
+    parser.add_argument("--explore-every", type=int, default=3)
+    parser.add_argument("--model", help="explicit Codex model for paired trials only")
     a = parser.parse_args()
     a.action = ""
     if a.command in FAMILIES:

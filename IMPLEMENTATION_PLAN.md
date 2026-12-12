@@ -5,3 +5,6 @@ Initial inspection found an empty workspace without a Git checkout or inherited 
 3. Implement exact modular arithmetic, theorem matching, counterexamples and composable proofs over natural numbers. Use labeled fixtures before expanding scope.
 4. Test interruption, campaign limits, graph corruption, adversarial inputs, Lean receipts and replay in a fresh directory.
 5. Measure deterministic baseline costs, review external references and document residual gaps. Gate broader adapters and optional services on validation.
+
+## Continuation
+Preserve ad1d669 and schema-1 locks. Extend the shared verification paths first, then cover provider metadata, live scheduler budgets, domain-specific proof checks, model role handoffs, paired evaluation and publication. Revalidate saved projects and repeat exports outside the checkout. See the current checkpoint and evidence/continued for results.

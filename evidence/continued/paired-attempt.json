@@ -1,0 +1,1 @@
+{"status":"BLOCKED","fixture":"Euler prime polynomial","reasoning":"low","environment":"ephemeral read-only Codex CLI","exit":1,"first_failure":"Read-only filesystem initializing client","retry":"HTTP 401 during model refresh. Authentication could not be renewed.","completed_pairs":0,"token_usage":null,"improvement_claim":false}

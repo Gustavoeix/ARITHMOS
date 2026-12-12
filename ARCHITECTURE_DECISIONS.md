@@ -29,3 +29,31 @@ All CORE services execute locally in Python unless stated otherwise. Shared code
 
 ## External engineering review
 Inspected main archives of https://github.com/NousResearch/proof-finder and https://github.com/NousResearch/math-and-science during this session. Both root licenses were MIT. No source copied or external verification claims adopted. The proof-finder README describes Hermes integration and its lean_lsp.py uses a warm Lake server, a runner and sorry diagnostics. We use cold processes to simplify replay and restrict inputs. The math-and-science README organizes independent results. Its exceptional_instanton_symbols/supplementary_checks.py uses Python standard-library exact calculations and explicit failure checks. We likewise ship rerunnable checks alongside statements. These were static inspections, with no execution of those projects or validation of their multi-kernel claims.
+
+## Continuation after ad1d669
+The following assignments supersede the initial boundaries where indicated. All services belong to the same Python package. Workflows continue to use one SQLite history and the original lock format. Nullable task input is excluded from old statements before hashing.
+
+|Owner|Current shared implementation and execution|
+|---|---|
+|EPISTEME|providers, context and mathcore. Fixed-host citation fetches and offline metadata plus limited equivalence and implication checks.|
+|HEURISTICA|branches.synthesize derives testable candidate methods and exact coefficient patterns locally.|
+|THEORETICA|proofs.derivations and branches.frontier compute dependency closure and remaining premises.|
+|COMPUTATIO|domains and mathcore execute finite searches with integer and rational arithmetic.|
+|SYNTHESIS|domains.moment uses the falling factorial basis to transfer polynomial moments to subset counting.|
+|DIALECTICA|domains.review_task, ledger.audit and adversary handoff check witnesses, boundaries and certificates.|
+|AXIOMA|verify, process and integrity run Lean, enforce allowed axiom lists and bind receipts.|
+|METIS|strategies.decision and scheduler.choose rank routes, pilot projects and reserve exploration.|
+|MNEMOSYNE|ledger, scheduler.backup and context retain history, detect tampering and select dependency closures.|
+|CHRONOS|scheduler.overnight owns foreground workers, retries and lease recovery.|
+|OIKONOMIA|context.compile_packet and profile limits bound scanned cases and measure bytes.|
+|EVOLUTIO|strategies.traces and bench collect results for human review only. The directive defers automated adoption until representative trials exist.|
+|APOREMATICA|branches.frontier detects repeated barriers. Scoring penalizes repeated slices.|
+|MORPHOSIS|domains.antidifference changes from Newton to power coordinates and checks the difference polynomial.|
+|GENESIS|branches.synthesize proposes factorization, fixed divisor and modular obstruction routes. These methods are established mathematics.|
+|DAEDALUS|domains implements sieve plus complement lookup and symmetry reduction. bench and property tests compare bounded answers with direct methods.|
+|ALETHEIA|integrity, ledger and proofs distinguish claims, receipts, canonical wording and pending dependencies.|
+|POLYMATH|branches and Skill reference extended.md provide sequential model handoffs. trials attempts paired evaluation only on request. Independent research roles were not run.|
+|ATLAS|diagnostics, process and scheduler implement host checks and bounded compiler execution.|
+|LOGOS|publication, artifacts and verify produce HTML, TeX, PDF, DOT and replay bundles.|
+
+The dashboard was added to compare simultaneous jobs, their remaining budgets and status without inspecting every JSON record. It opens no service. The project keeps independent model trials separate from worker execution. An unsuccessful authentication check cannot be scored as a mathematical failure.

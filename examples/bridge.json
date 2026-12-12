@@ -1,0 +1,1 @@
+{"kind":"proof","objective":"Construct a parity bridge for n cubed minus n","strategy":"factorization","obligations":["Verify all parity classes"],"motivation":"Two consecutive factors include an even one.","limitations":"Covers only the divisor two","author":"fixture"}

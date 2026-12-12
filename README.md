@@ -1,5 +1,5 @@
 # ARITHMOS 1.1
-An offline mathematical research ledger and Codex Skill. This release investigates divisibility of one-variable integer polynomials on multiples of a positive integer. Other questions can be recorded and explored manually. Read IMPLEMENTATION_STATUS.md for scope and evidence.
+An offline-first mathematical research ledger and Codex Skill. The executable domains cover polynomial divisibility, primality of quadratic values, sums of two squares, power sums, binomial moments and finite Goldbach searches. Other questions can be recorded and explored manually. Read IMPLEMENTATION_STATUS.md for scope and evidence.
 
 ## Start with the Skill
 From the repository on Linux with Python 3.12, or inside Ubuntu on WSL2 (untested), run
@@ -18,7 +18,7 @@ For this Cloud workspace the local Skill is already installed. Use the following
 
 For fresh machines use the official Lean 4.12.0 release for your OS. Put its actual bin directory first on PATH. The checker runs in temporary directories with a minimal environment. Elan shims may need to be replaced on PATH by the toolchain directory. No Mathlib required. Native Windows, macOS and WSL have not been tested. Windows users can install Ubuntu with PowerShell command `wsl --install -d Ubuntu` and run the Linux commands there with python3-venv installed.
 
-Launch Codex from the project with the environment active. Invoke **$arithmos Investigate whether 14 divides n^7 − n for all natural numbers. Use DISCOVER with 8 cases and verify the generated theorem.** If necessary restart Codex after installation. The Skill uses the current conversation for reasoning. The CLI never requests a model or paid API. See skills/arithmos/references/index.md for the protocol map.
+Launch Codex from the project with the environment active. Invoke **$arithmos Investigate whether 14 divides n^7 − n for all natural numbers. Use DISCOVER with 8 cases and verify the generated theorem.** If necessary restart Codex after installation. The Skill uses the current conversation for reasoning. Only the optional paired benchmark launches independent Codex CLI trials. The research engine uses no paid API. See skills/arithmos/references/index.md for the protocol map.
 
 The installer copies to .agents/skills/arithmos and checks all bytes. Use --repo PATH for another checkout or --user for the documented home location. To uninstall move that directory outside the Skill search path. To update move the old copy aside, inspect local changes and reinstall. Existing Skills are never overwritten. Specification checked at https://developers.openai.com/codex/skills/.
 
@@ -43,9 +43,9 @@ Use a new empty directory for the database or specify ARITHMOS_DB. These example
 Skip verify if Lean is unavailable. Replay of a formal receipt requires the recorded toolchain. The proof checks divisibility by 14. The stronger fixed divisor 42 has an arithmetic certificate only. Inspect the Markdown report and the statement JSON before relying on either. Use examples/square.json for refutation and examples/cube.json for a proof using two divisors.
 
 ## Input and command guide
-See `arithmos --help` and skills/arithmos/references/commands.md. IDs are 1–64 ASCII letters, digits, hyphens or underscores. Place --db before the command. A project accepts a JSON Statement with original and source required. Optional domain, assumptions, quantifiers and formal are descriptive. The only executable input is formula. Coefficients have magnitude at most a million, degree at most 12, modulus 2–10000 and step 1–10000. Natural numbers include zero. Each formula means that modulus divides P(step k) for every natural k. Preserve different formulations as separate projects. There is no automatic prose translation.
+See `arithmos --help` and skills/arithmos/references/commands.md. IDs are 1–64 ASCII letters, digits, hyphens or underscores. Place --db before the command. A project accepts a JSON Statement with original and source required. Optional domain, assumptions, quantifiers and formal are descriptive. Use exactly one executable input, formula or task. For formula projects the following bounds apply. Coefficients have magnitude at most a million, degree at most 12, modulus 2–10000 and step 1–10000. Natural numbers include zero. Each formula means that modulus divides P(step k) for every natural k. Preserve different formulations as separate projects. There is no automatic prose translation.
 
-AUTO and SOLVE try local proofs before enumeration. DISCOVER adds a Newton coefficient calculation when a full period is at least degree plus one. REFUTE and experiment run force a scan. For AUDIT use proof audit, NOVELTY use novelty check and FORMALIZE use formalize after obtaining a result with experiment run. research resume restores the saved goal. Each command runs one synchronous slice, then stops. PAUSED is resumable. STOPPED and EXHAUSTED are terminal. checkpoint restore ID --rev N appends a snapshot only at identical consumed coverage and cannot revive a stopped job. Uncommitted changes roll back on interruption.
+AUTO and SOLVE try local proofs before enumeration. DISCOVER adds a Newton coefficient calculation when a full period is at least degree plus one. REFUTE and experiment run force a scan. For AUDIT use proof audit, NOVELTY use novelty check and FORMALIZE use formalize after obtaining a result with experiment run. research resume restores the saved goal. Start and resume run a single synchronous slice. The explicit overnight policy can run many slices. PAUSED is resumable. STOPPED and EXHAUSTED are terminal. checkpoint restore ID --rev N appends a snapshot only at identical consumed coverage and cannot revive a stopped job. Uncommitted changes roll back on interruption.
 
     arithmos project create a --file examples/recovery.json
     arithmos project create b --file examples/square.json
@@ -54,7 +54,48 @@ AUTO and SOLVE try local proofs before enumeration. DISCOVER adds a Newton coeff
     arithmos campaign resume trial
     arithmos campaign status trial
 
-Each campaign resume takes one round-robin pilot of at most eight scan cases. Campaigns and projects have separate scan budgets. Use only AUTO, SOLVE, DISCOVER or REFUTE projects in campaigns. Fixed small lemma checks, replay, verification and auditing are outside scan counts. Use arithmos config for slice limits. No hard memory, disk or model-token quota.
+Each campaign resume takes at most eight scan cases. Projects receive initial pilots, followed by evidence and cost scoring with oldest-first exploration every third decision by default. Campaigns and projects have separate scan budgets. Use only AUTO, SOLVE, DISCOVER or REFUTE projects in campaigns. Fixed small lemma checks, replay, verification and auditing are outside scan counts. Use arithmos config for slice limits. No hard memory, disk or model-token quota.
 
 ## Validation
 Run `python -m unittest discover -s tests -v` then `arithmos benchmark`. Lean tests skip if unavailable. See evidence/ for actual run logs, reports, receipts and self-contained source bundles requiring the listed Python dependencies. The repository uses the MIT license. No remote publication is configured.
+
+
+## Additional workflows
+The full invocation guide is in skills/arithmos/references/extended.md. The primary interface remains the project Skill. For example, ask **$arithmos Test the Euler prime polynomial, look for a constructive counterexample and verify the formal refutation.** The equivalent CLI workflow follows.
+
+    arithmos project create euler --file examples/prime.json --strategy FRONTIER --budget 100
+    arithmos branch synthesize euler --claim factor
+    arithmos proof frontier euler --role adversary
+    arithmos research rank euler
+    arithmos research overnight euler --duration 1h --limit 100
+    arithmos experiment coverage euler
+    arithmos verify euler
+    arithmos publish prepare euler --file euler.zip
+    arithmos dashboard --file snapshot.html
+    arithmos backup --file snapshot.sqlite
+
+The first failing value in the scan is n=40. The method branch gives a different valid witness n=41. In the formal backend positivity and a proper divisor contradict universal primality. The Lean theorem refutes the universal statement. Minimality comes from the recorded scan. The original prose still needs human review.
+
+Use --strategy AUTO, FRONTIER, SYNTHESIZE, EXPERIMENTAL, ADVERSARIAL or EXHAUSTIVE. The last three force direct enumeration on divisibility targets. Case budgets never permit unchecked universal conclusions. The strategies command reports versioned policies and per-policy solver time and outcomes. To review a different strategy create a separate project from the same locked input. No strategy automatically rewrites the running software.
+
+For multi-step work use campaign overnight NAME --duration 4h --limit 500 with --explore-every N at campaign creation. Duration accepts positive integer seconds, minutes or hours up to 72 hours. No daemon is installed. Exit conditions are the deadline checked between slices, a terminal state, the worker case cap, low disk space or cancellation. In another shell targeting the same database issue research pause ID or campaign pause NAME for the active worker. Use resume for a single step or overnight to continue. Leases with no heartbeat for 60 seconds become stale. A caught interrupt rolls back the active transaction. A hard kill may require waiting for lease expiry. Avoid running overlapping campaigns on the same projects. Restore a backup by using --db snapshot.sqlite on the next invocation. Do not replace a live database. The database migrates its worker schema on first use.
+
+## Literature and evidence
+Research is offline by default. Explicit lookups send a public identifier to a fixed host and retain source hashes, timestamps, returned metadata and failures. Search queries match the offline cache. Remote records expire after 24 hours. Check novelty and repeat expired lookups before relying on them. Formal Conjectures registry labels may accompany incomplete declarations. No source label promotes a proof.
+
+    arithmos project create gb --file examples/goldbach.json --budget 10000 --profile HIGH
+    arithmos literature fetch gb --provider crossref --query 10.1090/S0025-5718-2013-02787-1
+    arithmos project create divisor --file examples/newton.json
+    arithmos literature fetch divisor --provider arxiv --query 1709.08026
+    arithmos literature search gb --query Goldbach
+    arithmos research overnight gb --duration 1h --limit 10000
+    arithmos novelty check gb
+
+The arXiv example above is a fixed-divisor survey illustrating the adapter. Use literature import ID --file reference.json for a Citation with name, url, version, location and statement. Manual sources require an HTTPS location. The public examples are already captured under evidence/continued. To inspect saved data copy benchmark.sqlite3 to a new location first. Use the included snapshot.html for a read-only view.
+
+Claims may include a formula in addition to text. The derived CHECKED field applies exclusively to that formula. Explicit assumptions, open obligations or pending dependencies block closure. The ledger shows dependent claims for review on refutation. Packet --claim includes the ancestor closure and full conditions. Proof frontier and branch commands coordinate the current model and retain candidate methods as unverified proposals.
+
+## Tools and optional evaluation
+Install TeX Live with LaTeX, geometry, xcolor, amsmath and T1 fonts for PDF generation. Source-only drafts work without pdflatex. The local dashboard needs a web browser. The snapshot contains all project statements and evidence, so keep it private. No analytics or submission service is included. Run python -m unittest discover -s tests -v from this directory.
+
+Only after authorizing separate calls, an authenticated Codex CLI can be tested with `arithmos paired --model MODEL_ID --limit 2`. Even limits from two through six bound the number of invocations. The first failure ends the run. Both arms use the same model, low effort, read-only session and 45-second subprocess timeout. The assisted arm receives a deterministic witness. The outcome measures answer extraction on public quadratic examples, with heavy contamination risk. It cannot establish general research effectiveness. The CLI must supply authentication itself. Do not place credentials in project files.
