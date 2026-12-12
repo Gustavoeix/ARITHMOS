@@ -34,7 +34,7 @@ from ..verify import bundle, formal, report, verify
 FAMILIES = {
     "lab": "create run status retry pause stop",
     "evolution": "evaluate promote rollback status",
-    "project": "create list inspect",
+    "project": "create list inspect extend witness",
     "research": "overnight start status pause resume stop rank",
     "claim": "add inspect audit review revise",
     "experiment": "run list inspect coverage",
@@ -256,6 +256,27 @@ def execute(a):
             return packet(p)
         p = l.load(k)
         t = p["triage"]
+        if op == "project witness":
+            from ..periodic import evaluate_progression
+
+            return evaluate_progression(p, a.index)
+        if op == "project extend":
+            from ..periodic import Progression
+
+            if p["status"] != "NO_AFFINE_TEMPLATE":
+                raise ValueError("requires a failed affine template")
+            task = Progression.model_validate(
+                {**p["statement"]["task"], "kind": "progression"}
+            )
+            child = name(a.child)
+            statement = Statement(
+                original=task.text(),
+                task=task,
+                source=f"Relaxed affine constraint from {k} lock {p['lock']}",
+            )
+            new = create(statement, a.profile, a.budget, "DISCOVER")
+            l.save(child, new, op, True)
+            return packet(new)
         if op == "proof frontier":
             return frontier(p, a.role)
         if op == "branch list":
@@ -415,6 +436,8 @@ def main():
     parser.add_argument("args", nargs="*", help="[action] [project ID or replay path]")
     parser.add_argument("--file", default="", help="input JSON or new export ZIP")
     parser.add_argument("--claim", default="")
+    parser.add_argument("--child", default="")
+    parser.add_argument("--index", type=int, help="natural index for project witness")
     parser.add_argument("--memory-limit", type=int)
     parser.add_argument("--expected", help="claim fingerprint from claim review")
     parser.add_argument("--role", choices=ROLES, default="forward")

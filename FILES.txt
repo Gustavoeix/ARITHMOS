@@ -152,6 +152,7 @@ examples/linear_family.json
 examples/manual.json
 examples/moment.json
 examples/newton.json
+examples/parity.json
 examples/pell.json
 examples/prime.json
 examples/recovery.json
@@ -164,6 +165,7 @@ install_skill.py
 lean-toolchain
 lean/Arithmos.lean
 lean/Arithmos/Divisibility.lean
+lean/Arithmos/Progression.lean
 lean/lake-manifest.json
 lean/lakefile.toml
 lean/lean-toolchain
@@ -265,6 +267,7 @@ src/arithmos/modules/polymath/__init__.py
 src/arithmos/modules/synthesis/__init__.py
 src/arithmos/modules/theoretica/__init__.py
 src/arithmos/orchestration/__init__.py
+src/arithmos/periodic.py
 src/arithmos/persistence/__init__.py
 src/arithmos/process.py
 src/arithmos/proofs.py
@@ -287,6 +290,7 @@ tests/integration/test_memory.py
 tests/mathematical/__init__.py
 tests/mathematical/test_discovery.py
 tests/mathematical/test_linear.py
+tests/mathematical/test_periodic.py
 tests/regression/__init__.py
 tests/regression/test_layout.py
 tests/security/__init__.py

@@ -66,6 +66,10 @@ def formal(p):
 
 def generate(p):
     task = Statement.model_validate(p["statement"]).task
+    if task and task.kind == "progression":
+        from .periodic import formal_progression
+
+        return formal_progression(task, p["status"], p["discovery"])
     if task and task.kind == "linear_family":
         from .linear import formal_family
 
@@ -137,7 +141,7 @@ def verify(p):
                 p["witness"],
                 extended
                 or (p["statement"].get("task") or {}).get("kind")
-                in ("linear", "linear_family"),
+                in ("linear", "linear_family", "progression"),
             ):
                 raise ValueError("axiom audit failed")
             logs.append(r.stdout.strip())
@@ -231,6 +235,10 @@ def bundle(p, path, article=False):
     }
     if (
         p["status"] == "AFFINE_WITNESSES"
+        or (
+            (p["statement"].get("task") or {}).get("kind") == "progression"
+            and p["discovery"]
+        )
         or (
             (p["statement"].get("task") or {}).get("kind") == "linear"
             and p["status"] == "NO_SOLUTION"

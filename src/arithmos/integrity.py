@@ -53,7 +53,7 @@ def check_receipts(p):
     allowed = allowed_logs(
         p["witness"],
         (p["statement"].get("task") or {}).get("kind")
-        in ("map", "power_sum", "identity", "linear", "linear_family"),
+        in ("map", "power_sum", "identity", "linear", "linear_family", "progression"),
     )
     for record in p["receipts"]:
         r = Receipt.model_validate(record)

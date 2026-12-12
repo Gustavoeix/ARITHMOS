@@ -33,7 +33,7 @@ def describe(p):
         labels.add("divisibility")
     if s.get("task"):
         kind = s["task"]["kind"]
-        labels.add("linear" if kind == "linear_family" else kind)
+        labels.add("linear" if kind in ("linear_family", "progression") else kind)
     return labels
 
 

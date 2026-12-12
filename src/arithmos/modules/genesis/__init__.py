@@ -4,4 +4,17 @@ from arithmos.branches import synthesize
 
 from arithmos.linear import LinearFamily, synthesize_family
 
-__all__ = ["LinearFamily", "synthesize_family", "synthesize"]
+from arithmos.periodic import (
+    evaluate_progression,
+    Progression,
+    synthesize as periodic_search,
+)
+
+__all__ = [
+    "Progression",
+    "evaluate_progression",
+    "periodic_search",
+    "LinearFamily",
+    "synthesize_family",
+    "synthesize",
+]

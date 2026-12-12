@@ -1,5 +1,6 @@
 # Changes
 ## Unreleased
+- Added residue-based witness synthesis, linked progression projects, witness evaluation and Lean checks for solutions and counterexamples.
 - Indexed structural memory, added bilingual topic search and optional adaptive campaign ranking.
 - Added structural project recall, provider observation history, linear equations and affine witness synthesis with Lean checks.
 - Added claim review and revision with typed evidence receipts and dependency fingerprints.

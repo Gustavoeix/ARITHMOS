@@ -1,0 +1,1 @@
+{"original":"Find natural affine witnesses x(n), y(n) for 2x(n) + 3y(n) = 2 + 1n for every natural n including zero.","source":"local example","task":{"kind":"linear_family","a":2,"b":3,"c":2,"step":1}}

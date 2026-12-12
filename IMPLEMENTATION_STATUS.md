@@ -1,4 +1,7 @@
 # ARITHMOS 1.1 • Autonomous research extension
+## Periodic witness synthesis
+GENESIS supports a linked progression question after affine failure. Lean 4.12 compiled the general reduction and concrete positive and negative examples. The installed suite passed 86 tests locally, including 1,728 small parameter combinations checked by enumeration. The parity example was exported, its manifest checked and the archive replayed outside the checkout. The solver uses a bounded family of constructions and makes no claim of scientific novelty.
+
 ## Indexed recall and adaptive campaigns
 79 tests passed locally with both Lean versions. The optional adaptive policy and bilingual concept lookup are documented in the [command guide](skills/arithmos/references/commands.md#indexed-memory-and-adaptive-campaigns). The [synthetic comparison](benchmarks/reports/adaptive.json) covers one mixed ledger and one deliberately short campaign. Open work includes broader evaluation, proof synthesis and independent checks. Earlier entries describe their own revisions.
 

@@ -45,3 +45,16 @@ Use examples/linear.json for a single right-hand side. Inputs have positive coef
 Use existing project IDs for a and b. The first lookup builds a local SQLite index. Subsequent lookups refresh projects touched by ledger writes. Reindex after external repairs. Search requires all recognized topics and ignores unknown words. It supports a small English and Portuguese vocabulary for primality, sums of squares, Goldbach, Diophantine equations, identities, binomial moments, powers, invariants and divisibility. Topic matches are hints only.
 
 The adaptive option applies at campaign creation. Each new project gets up to two pilot cases. After pilots, periodic oldest-first turns still apply. Other turns favor affordable work and nearby rechecked counterexamples. The decision record reports the estimate and source when used. The engine still evaluates each case from the cursor. Budgets count solver cases. Indexing, auditing, ranking and verification take additional time.
+
+### Periodic witnesses
+
+    arithmos project create parity --file examples/parity.json
+    arithmos research start parity
+    arithmos project extend parity --child split
+    arithmos research start split
+    arithmos project witness split --index 101
+    arithmos verify split
+
+The parent asks for one affine pair. After NO_AFFINE_TEMPLATE, extend creates a distinct question about existence for every natural index. It records the original project ID and statement hash. The child may use different formulas on each residue class. The example gives x=50 and y=1 at index 101. Witness evaluation reads an audited solution and accepts up to 100 decimal digits. Use verify separately for Lean 4.12 verification.
+
+Direct task input uses {"kind":"progression","a":2,"b":3,"c":2,"step":1}. Positive a and b are at most 16, c ranges from 0 to 1000, and step ranges from 1 to 100. Each case checks one base and a possible jump. A low budget can leave the project unresolved. REFUTED records an impossible index and right-hand side under discovery.

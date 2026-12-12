@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .periodic import Progression, synthesize as periodic_search
 from .linear import Linear, solve_linear, LinearFamily, synthesize_family
 from .identities import Identity, identity_search
 from .invention import MapTask, routes, search
@@ -75,7 +76,8 @@ def moment(d):
 
 
 Task = Annotated[
-    LinearFamily
+    Progression
+    | LinearFamily
     | Linear
     | Prime
     | Squares
@@ -89,6 +91,8 @@ Task = Annotated[
 
 
 def count(t):
+    if isinstance(t, Progression):
+        return t.bound()
     if isinstance(t, (Linear, LinearFamily)):
         return 1
     if isinstance(t, Identity):
@@ -106,6 +110,10 @@ def count(t):
 
 def plan(t):
     method, obligation = {
+        "progression": (
+            "residue witness synthesis",
+            "Check each base and a nonnegative jump for the full period, or find an impossible term.",
+        ),
         "linear_family": (
             "affine witness synthesis",
             "Match constant and linear coefficients independently. Failure excludes only natural affine templates.",
@@ -199,6 +207,8 @@ def antidifference(d):
 
 def solve(t, start, end, review=False, preference=1):
     """Return coverage end (exclusive), status, witness, certificate."""
+    if isinstance(t, Progression):
+        return periodic_search(t, start, end, review)
     if isinstance(t, LinearFamily) and end:
         return synthesize_family(t, review)
     if isinstance(t, Linear) and end:
