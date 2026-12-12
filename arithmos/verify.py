@@ -1,0 +1,192 @@
+import hashlib
+import shutil
+import subprocess
+import tempfile
+import time
+import zipfile
+from pathlib import Path
+
+from .ledger import Statement, audit, encode, graph
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def positive(f):
+    import math
+
+    m = f.modulus
+    if m > 32:
+        raise ValueError("UNAVAILABLE: positive Lean certificates capped at modulus 32")
+
+    def expr(x):
+        term = f"({f.coeff[-1]}:Int)"
+        for a in reversed(f.coeff[:-1]):
+            term = f"(({a}:Int) + {x} * {term})"
+        return term
+
+    lhs = expr("(n:Int)")
+    rhs = expr("r")
+    if len(f.coeff) == 1:
+        return f"theorem result : ∀ n : Nat, n % {f.step} = 0 → {lhs} % {m} = 0 := by\n  intro n hn\n  decide\n#print axioms result\n"
+    steps = "    apply stepCong _ _ _ _ _ _ h\n" * (len(f.coeff) - 1)
+    rs = range(0, m, math.gcd(f.step, m))
+    cases = " ∨ ".join(f"r = {i}" for i in rs)
+    branches = " | ".join("hr" for i in rs)
+    return f"""theorem stepCong (a x y u v m : Int) (h : x % m = y % m) (e : u % m = v % m) :
+    (a + x*u) % m = (a + y*v) % m := by
+  rw [Int.add_emod a (x*u), Int.add_emod a (y*v), Int.mul_emod x u, Int.mul_emod y v, h, e]
+theorem result : ∀ n : Nat, n % {f.step} = 0 → {lhs} % {m} = 0 := by
+  intro n hn
+  let r := (n:Int) % {m}
+  have h : (n:Int) % {m} = r % {m} := (Int.emod_emod _ _).symm
+  have e : {lhs} % {m} = {rhs} % {m} := by
+{steps}    rfl
+  rw [e]
+  have cases : {cases} := by dsimp only [r]; omega
+  rcases cases with {branches} <;> rw [hr] <;> decide
+#print axioms result
+"""
+
+
+def formal(p):
+    audit(p)
+    if not p["witness"]:
+        if p["status"] not in (
+            "NEWTON_CERTIFICATE",
+            "LIBRARY_DERIVATION",
+            "RESIDUE_CERTIFICATE",
+        ):
+            raise ValueError("no certificate")
+        return positive(Statement.model_validate(p["statement"]).formula)
+    f = Statement.model_validate(p["statement"]).formula
+    n = p["witness"]["n"]
+
+    def expr(x):
+        return " + ".join(f"({a}:Int)*({x}:Int)^{i}" for i, a in enumerate(f.coeff))
+
+    return f"""theorem witness : ¬ (∀ n : Nat, n % {f.step} = 0 → ({expr("n")}) % {f.modulus} = 0) := by
+  intro h
+  have bad := h {n} (by decide)
+  exact (by decide : ¬ ({expr(n)}) % {f.modulus} = 0) bad
+#print axioms witness
+"""
+
+
+def verify(p):
+    src = formal(p)
+    lean = shutil.which("lean")
+    if not lean:
+        raise ValueError("UNAVAILABLE: lean 4.12.0")
+    logs = []
+    for _ in range(2):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "Check.lean").write_text(src)
+
+            def run(arg):
+                return subprocess.run(
+                    [str(Path(lean).absolute()), arg],
+                    cwd=d,
+                    env={"PATH": "/usr/bin:/bin"},
+                    timeout=20,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+
+            version = run("--version").stdout.strip()
+            if "version 4.12.0," not in version:
+                raise ValueError("expected Lean 4.12.0")
+            r = run("Check.lean")
+            if r.stderr or r.stdout.strip() not in {
+                "'witness' does not depend on any axioms",
+                "'result' does not depend on any axioms",
+                "'result' depends on axioms: [propext, Quot.sound]",
+                "'result' depends on axioms: [propext]",
+            }:
+                raise ValueError("axiom audit failed")
+            logs.append(r.stdout.strip())
+    return dict(
+        statement=p["lock"],
+        proof_sha256=sha(src.encode()),
+        formal_sha256=sha(src.split("theorem ")[-1].split(" := by")[0].encode()),
+        kernel=version,
+        command="lean Check.lean",
+        exit_status=0,
+        mathlib=None,
+        dependencies=["Init"],
+        sandbox="fresh cwd only",
+        logs=logs,
+        scope="generated formula only",
+        time_ns=time.time_ns(),
+        independent_kernel=False,
+    )
+
+
+def report(p):
+    audit(p)
+    f = Statement.model_validate(p["statement"]).formula
+    t = p["triage"]
+    lines = [
+        "# ARITHMOS 1.1 research record",
+        "## Locked question",
+        encode(p["statement"]["original"]),
+        p["lock"],
+        "## Scope",
+        f.text() if f else "Manual only",
+        "Correspondence to the original wording is unreviewed. Literature status and originality remain uncertain.",
+        "## Executable result",
+        p["status"],
+    ]
+    if f:
+        lines.extend(
+            [
+                f"Tested n = {f.step}k for 0 ≤ k < {p['cursor']}. Period {f.period()}.",
+                "Increasing k by the period changes n by a multiple of the modulus. Integer polynomials preserve congruence, so a complete period suffices.",
+            ]
+        )
+        if p.get("discovery"):
+            lines.append(
+                "For Q(k) = P(step k), Newton interpolation gives Q(k) = Σ ΔʲQ(0) binom(k,j). Each difference is an integer combination of values and conversely. Thus the gcd of the differences equals the gcd of all values (zero for the zero polynomial). Coefficients and gcd follow."
+            )
+            lines.append(encode(p["discovery"]))
+        if p["witness"]:
+            lines.append("Direct substitution gives " + encode(p["witness"]))
+        if t["closed"]:
+            lines.append(
+                "Each contributing lemma holds by its recorded complete period. On the target domain its polynomial agrees with the target modulo the indicated divisor by the recorded bridge remainders over a complete residue system. Their least common multiple gives the target modulus."
+            )
+        lines.extend(["## Local lemma search", encode(t)])
+    lines.extend(
+        [
+            "## Dependency review",
+            encode(graph(p)),
+            "## Formal receipts",
+            encode(p["receipts"]),
+            "Human review required before publication.",
+        ]
+    )
+    return "\n\n".join(lines) + "\n"
+
+
+def bundle(p, path):
+    files = {
+        "state.json": encode(p).encode(),
+        "report.md": report(p).encode(),
+        "graph.dot": graph(p)["dot"].encode(),
+        "README.txt": b"Install pydantic==2.13.4 in Python 3.12. Run python -m arithmos.cli replay state.json. For formal receipts put Lean 4.12.0 on PATH. Review code before running.",
+    }
+    if p["witness"] or (
+        p["status"] != "UNRESOLVED" and p["statement"]["formula"]["modulus"] <= 32
+    ):
+        files["Check.lean"] = formal(p).encode()
+    for src in Path(__file__).parent.glob("*.py"):
+        files["arithmos/" + src.name] = src.read_bytes()
+    files["SHA256SUMS"] = "".join(
+        sha(v) + "  " + k + "\n" for k, v in files.items()
+    ).encode()
+    with zipfile.ZipFile(path, "x", zipfile.ZIP_DEFLATED) as z:
+        for k, v in files.items():
+            z.writestr(k, v)
+    return sha(Path(path).read_bytes())

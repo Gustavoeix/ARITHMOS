@@ -1,0 +1,7 @@
+build/
+*.egg-info/
+*.sqlite*
+__pycache__/
+.venv/
+.ruff_cache/
+.agents/

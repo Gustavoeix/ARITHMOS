@@ -1,0 +1,1 @@
+{"original":"Is every natural square divisible by four?","formula":{"coeff":[0,0,1],"modulus":4},"domain":"Nat","quantifiers":"forall","source":"false benchmark"}
