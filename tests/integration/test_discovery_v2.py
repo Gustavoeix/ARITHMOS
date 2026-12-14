@@ -217,7 +217,7 @@ class Discovery(unittest.TestCase):
             dict(
                 kind=k,
                 finding="synthetic review",
-                url=f"https://example.org/{k}",
+                url=f"https://{k}.example.org/record",
                 date="2026-01-02",
                 verdict="open" if k == "primary" else "clear",
             )
@@ -231,6 +231,11 @@ class Discovery(unittest.TestCase):
             plan=dict(method="induction", obstacle="step case", test="base cases"),
         )
         now = date(2026, 1, 3)
+        self.assertFalse(rank([doc], today=now)["deepen"])
+        from arithmos.heuresis import recurrence_text
+
+        params = dict(a=1, b=-2, first=1, second=2, avoid=18)
+        doc.update(original=recurrence_text(params), recurrence=params)
         self.assertTrue(rank([doc], today=now)["deepen"])
         self.assertFalse(rank([doc], today=date(2026, 6, 1))["deepen"])
         ev[1]["verdict"] = "solved"

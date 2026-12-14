@@ -527,6 +527,10 @@ def execute(a):
 
 
 def main():
+    from ..discovery import main as run
+    return run()
+
+def legacy(argv):
     parser = argparse.ArgumentParser(
         description="ARITHMOS 2.0 • compatibility CLI (1.1)",
         epilog=" | ".join(k + " " + v for k, v in FAMILIES.items()),
@@ -572,7 +576,7 @@ def main():
     parser.add_argument("--version", default="")
     parser.add_argument("--output", help="new file for kernel or method results")
     parser.add_argument("--weights", nargs=2, help="two trusted local GGUF files")
-    a = parser.parse_args()
+    a = parser.parse_args(argv)
     a.action = ""
     if a.command in FAMILIES:
         if not a.args or a.args[0] not in FAMILIES[a.command].split():

@@ -1,3 +1,4 @@
+from arithmos.process import compatibility
 import json
 import os
 import shutil
@@ -19,6 +20,7 @@ def example(name):
 
 
 class Terms(unittest.TestCase):
+    @compatibility()
     def test_reject_input(self):
         for node in (
             ["const", "True\n#eval 1"],
@@ -31,6 +33,7 @@ class Terms(unittest.TestCase):
             with self.assertRaises(ValueError):
                 source({"goal": ["const", "True"], "proof": node})
 
+    @compatibility()
     def test_missing(self):
         with (
             patch("arithmos.modules.axioma.kernel.shutil.which", return_value=None),
@@ -63,6 +66,7 @@ class Terms(unittest.TestCase):
         p["givens"] = dict(reversed(p["givens"].items()))
         self.assertEqual(search(p)["document"]["goal"], f["document"]["goal"])
 
+    @compatibility()
     def test_changed_goal(self):
         p = example("bounds")
         result = search(p)
@@ -71,6 +75,7 @@ class Terms(unittest.TestCase):
             certify(p, result)
 
     @unittest.skipUnless(LEAN, "Lean 4.24 unavailable")
+    @compatibility()
     def test_term(self):
         p = example("kernel")
         receipt = verify_term(p)
@@ -80,6 +85,7 @@ class Terms(unittest.TestCase):
             verify_term(p)
 
     @unittest.skipUnless(LEAN, "Lean 4.24 unavailable")
+    @compatibility()
     def test_unproved(self):
         for term in (
             ["const", "True.intro"],
@@ -94,11 +100,13 @@ class Terms(unittest.TestCase):
                 verify_term({"goal": ["const", "False"], "proof": term})
 
     @unittest.skipUnless(LEAN, "Lean 4.24 unavailable")
+    @compatibility()
     def test_higher_order(self):
         p = {"givens": {}, "target": [["A", ["B", "C"]], [["A", "B"], ["A", "C"]]]}
         self.assertEqual(certify(p, search(p))["status"], "KERNEL_CHECKED")
 
     @unittest.skipUnless(LEAN, "Lean 4.24 unavailable")
+    @compatibility()
     def test_concrete(self):
         p = example("bounds")
         self.assertEqual(certify(p, search(p))["status"], "KERNEL_CHECKED")
@@ -107,6 +115,7 @@ class Terms(unittest.TestCase):
             certify(p, search(p))
 
     @unittest.skipUnless(LEAN, "Lean 4.24 unavailable")
+    @compatibility()
     def test_team_replay(self):
         record = json.loads((ROOT / "evidence/composition/bounds.json").read_bytes())
         self.assertEqual(replay_methods(record)["distinct"], 2)

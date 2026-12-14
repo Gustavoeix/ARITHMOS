@@ -1,5 +1,6 @@
 """Synthesize auxiliary polynomials from a transformation law over Z²."""
 
+from arithmos.process import formal_only
 from fractions import Fraction
 from math import gcd, lcm
 from typing import Annotated, Literal
@@ -184,6 +185,7 @@ def search(t, start, end, preference=1):
     return end, "UNRESOLVED", None, None
 
 
+@formal_only
 def formal_map(t, cert):
     if not cert:
         raise ValueError("no invariant")
@@ -198,6 +200,7 @@ def formal_map(t, cert):
 """
 
 
+@formal_only
 def formal_sum(d, cert):
     coeff = list(map(Fraction, cert["coefficients"]))
     denominator = lcm(*(q.denominator for q in coeff))

@@ -1,3 +1,4 @@
+from arithmos.process import formal_only
 import hashlib
 import io
 import os
@@ -22,6 +23,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+@formal_only
 def positive(f):
     import math
 
@@ -59,11 +61,13 @@ theorem result : ∀ n : Nat, n % {f.step} = 0 → {lhs} % {m} = 0 := by
 """
 
 
+@formal_only
 def formal(p):
     audit(p)
     return generate(p)
 
 
+@formal_only
 def generate(p):
     task = Statement.model_validate(p["statement"]).task
     if task and task.kind == "progression":
@@ -112,6 +116,7 @@ def generate(p):
 """
 
 
+@formal_only
 def verify(p):
     src = formal(p)
     extended = (p["statement"].get("task") or {}).get("kind") in (
@@ -231,7 +236,7 @@ def bundle(p, path, article=False):
         "state.json": encode(p).encode(),
         "report.md": report(p).encode(),
         "graph.dot": graph(p)["dot"].encode(),
-        "README.txt": b"Install pydantic==2.13.4 in Python 3.12. Run python -m arithmos.cli replay state.json. For formal receipts put Lean 4.12.0 on PATH or set ARITHMOS_LEAN24 to the Lean 4.24.0 executable for map, identity and power_sum. Review code before running.",
+        "README.txt": b"Install pydantic==2.13.4 in Python 3.12. Run python -m arithmos.cli --legacy replay state.json. For formal receipts put Lean 4.12.0 on PATH or set ARITHMOS_LEAN24 to the Lean 4.24.0 executable for map, identity and power_sum. Review code before running.",
     }
     if (
         p["status"] == "AFFINE_WITNESSES"

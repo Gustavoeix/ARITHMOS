@@ -1,5 +1,6 @@
 """Construct kernel expressions from data. No caller-provided Lean commands."""
 
+from arithmos.process import formal_only
 import os
 import re
 import shutil
@@ -70,6 +71,7 @@ def term(node, scope=(), depth=0):
     raise ValueError("unsupported kernel expression")
 
 
+@formal_only
 def source(doc):
     if (
         not isinstance(doc, dict)
@@ -91,6 +93,7 @@ run_meta do
 """
 
 
+@formal_only
 def verify_term(doc):
     src = source(doc)
     lean = shutil.which(os.getenv("ARITHMOS_LEAN24", "lean"))

@@ -1,5 +1,6 @@
 """Checked grammar for polynomial identities. Never evaluate user code."""
 
+from arithmos.process import formal_only
 import ast
 from typing import Literal
 
@@ -118,6 +119,7 @@ def identity_search(t, start, end):
     return end, "UNRESOLVED", None, None
 
 
+@formal_only
 def formal_identity(t, w, cert):
     d, names, a, b = t.parts()
     vs = " ".join(names)

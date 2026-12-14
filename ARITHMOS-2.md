@@ -1,6 +1,10 @@
 # ARITHMOS 2.0 • Primeira entrega de infraestrutura
 
-O comando `arithmos2` inicia uma investigação pela pergunta matemática. O comando `arithmos` continua disponível para fluxos da versão 1.1, inclusive os que formalizam cedo. Não o use como orquestrador do fluxo novo. A base preservada é o commit `4e0c161`. A versão 2.0 fica na branch dedicada arithmos-2.0.
+A interface principal é a [Skill de pesquisa para ChatGPT](skills/arithmos-discovery/SKILL.md). Comece com o enunciado literal ou o último pacote. O modelo escolhe uma perspectiva, deriva um resultado que ataca o obstáculo, pede uma crítica específica e devolve o argumento matemático. Nenhum backend é necessário para escrever a prova convencional. A disponibilidade de pesquisa, execução de código e agentes separados varia por ambiente.
+
+`arithmos` e `arithmos2` são aliases do mesmo comando. Ambos oferecem `--legacy` exclusivamente para compatibilidade explícita com 1.1. Por exemplo, `arithmos --legacy project list`. Esse modo restaura os comportamentos antigos, inclusive verificações antecipadas. Não use esse modo durante descoberta. O instalador padrão distribui arithmos-discovery e os dois scripts portáteis. A Skill antiga só é instalada por `python scripts/install_skill.py --legacy`.
+
+O bloqueio em Python é local ao contexto de execução. A função authorize revalida enunciado e auditoria antes de abrir o escopo de final. Geradores e compiladores consultam a mesma permissão. A saída do escopo restaura o bloqueio, inclusive em exceções. O contexto explícito `arithmos.process.compatibility()` existe para integração antiga. É uma barreira de fluxo, não um isolamento contra programas Python hostis.
 
 ## Instalação e primeiro teste
 
@@ -31,7 +35,7 @@ A inspeção do 1.1 encontrou componentes reutilizáveis e três custos evitáve
 | APIs distintas para provas, modelos e formalização | O núcleo usa Python padrão e importações sob demanda. O roteamento orienta um papel por vez. Os 15 contratos não são 15 processos residentes. |
 | Orçamentos de laboratório, campanhas e contagem de casos | Preservar as unidades antigas nos fluxos antigos. Na sessão nova limitar ações por caso e por método. Não somar ações a tokens. |
 
-O núcleo não treina modelos nem inicia campanhas. Para atualizar contratos, altere apenas `skills/arithmos-discovery/`. A versão portátil do HERMES vem de `src/arithmos/hermes.py`. Os dois ZIPs e o catálogo são derivados dessas fontes por `python scripts/package_v2.py`.
+O núcleo não treina modelos nem inicia campanhas. Para atualizar contratos, altere apenas `skills/arithmos-discovery/`. Os scripts portáteis vêm de `src/arithmos/hermes.py` e `src/arithmos/heuresis.py`. Os dois ZIPs e o catálogo são derivados dessas fontes por `python scripts/package_v2.py`.
 
 ## Distribuição
 
@@ -62,7 +66,28 @@ arithmos2 audit retomada.json --original examples/v2-synthetic.json --output aud
 arithmos2 final auditado.json --original examples/v2-synthetic.json --output certificado.json
 ```
 
-O [contrato HERMES](skills/arithmos-discovery/references/hermes.md) contém o formato dos eventos. Não edite o estado diretamente. Use reduce apenas para uma obrigação cuja suficiência esteja explicada. establish exige uma folha e referências a todas as filhas estabelecidas. As afirmações recebidas permanecem provisórias. Duas ações sem fechamento acionam APORIA. Para retomar, use pivot com método diferente e descreva a mudança. O sistema bloqueia a repetição pelo identificador do método e pelo hash do argumento normalizado. Avaliar a diferença conceitual entre duas paráfrases continua sendo uma tarefa matemática.
+### APORIA e a fronteira
+
+No [contrato HERMES](skills/arithmos-discovery/references/hermes.md) cada evento identifica parent, action, focus, argument e method. A raiz é target. Uma redução cria uma folha com name e sufficient. Forneça reason para explicar que operação ficou possível. Uma equivalência acrescenta reverse. Uma simplificação registra measure com name, before e after para a mesma grandeza inteira decrescente. A eliminação parcial indica family e remaining. A exclusão estrutural identifica toda a família inválida naquele foco, com o argumento que prova a insuficiência.
+
+O APORIA distingue mudança de frente de repetição do mesmo mecanismo no mesmo ponto. Condições necessárias, tentativas falhas e reduções sem ganho justificado não bastam. Se o bloqueio se repetir com a mesma fronteira e método, a revisão exige pivot, nova abordagem e change. Uma exclusão estrutural força revisão imediata. O separador linear gerado para uma família telescópica limitada é conferido matematicamente. Os eventos narrativos registram avaliações provisórias. O código verifica estrutura, dependências e medidas, sem decidir validade semântica de uma paráfrase. Não há alegação de solução por contagem de etapas.
+
+### Revisão assistida para enunciados arbitrários
+
+Preserve a origem e o candidato na máquina receptora. A resposta de revisão fica em arquivo separado. Para uma prova ou refutação sem backend, execute
+
+```sh
+arithmos review candidato.json --original problema.json --review parecer.json --output revisao.json
+arithmos handoff revisao.json --original problema.json --review parecer.json --output encaminhamento.json
+```
+
+O formato mínimo de parecer para um candidato sem dependências é
+
+```json
+{"parent":"HASH_DO_CANDIDATO","reviewer":"modelo ativo em passagem sequencial","fidelity":"Conferência de quantificadores e domínio","attack":"Descrever o caso adversarial","resolution":"Registrar a derivação que responde ao ataque","dependencies":{},"gaps":[],"translation":"Definições e correspondência propostas"}
+```
+
+Substitua os textos ilustrativos por análise efetiva. Em dependencies, cubra cada ID de fato, `assumption:0`, `reference:0` e os demais índices. Uma lista gaps não vazia reabre a investigação. Sem lacunas declaradas, a revisão fica em ASSISTED_REVIEW. O encaminhamento confere novamente a ligação ao candidato e exige o parecer externo. Entrega MANUAL_FORMALIZATION_PENDING com enunciado, hipóteses, texto, dependências e plano de tradução. Não executa texto recebido, não produz Lean e nunca concede VERIFIED. A formalização de uma prova arbitrária continua exigindo trabalho assistido e conferência externa. A autoria do parecer não é autenticada pelo hash.
 
 ## Alcance da automação
 

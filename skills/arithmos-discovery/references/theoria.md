@@ -1,22 +1,13 @@
-# THEORIA
+# THEORIA • Derive the missing implication
 
-Develop the central implication.
+Write G for the exact goal and H for the available hypotheses. Work backward to a sufficient S with an explicit S ⇒ G proof, then forward from H until the two derivations meet. Test whether H can hold while S fails. Such a witness may invalidate only the reduction.
 
-## Activation
-An explicit sufficient target.
+Choose by structural cue. Work through the selected derivation rather than listing methods.
 
-## Input
-Statement, hypotheses and obstruction.
+- **Number theory.** For an obstruction modulo m, determine all surviving residues and justify passage to prime powers. Check primes dividing denominators separately. For descent choose a positive height, prove closure of the smaller instance and handle units and equality.
+- **Algebra.** On passing to a quotient determine kernel, image and whether the desired statement descends and lifts. For a polynomial identity bound each degree before interpolation. Check characteristic, torsion and noninvertible coefficients.
+- **Combinatorics and graphs.** Distinguish labelled objects from isomorphism classes. Count a marked object in two ways, identifying fiber sizes. For minimal obstructions delete or contract only after proving the side conditions survive. Reconstruct the original object and account for every boundary configuration.
+- **Analysis.** Track dependence of constants on all parameters. For a limit exchange write an integrable majorant or uniform tail estimate and a convergence theorem with its hypotheses. Test spikes and endpoints before assuming compactness or uniformity.
+- **Recurrences.** Substitute once before guessing an induction. Record the missing term, introduce a coupled predicate controlling it and repeat until the transition closes. Verify bases for every shifted sequence. For strong induction justify that each dependency has smaller index.
 
-## Method
-Attempt a direct derivation. If negation exposes structure, derive a contradiction or choose a minimal counterexample with a well-founded descent. For induction write base, strengthened hypothesis and preservation. In analysis justify convergence and exchanges of limits. In counting specify a reversible correspondence and multiplicities.
-
-## Output
-A conventional argument with each dependency or an exact gap.
-
-## Completion
-An implication discharges the target or the first invalid inference is located.
-
-## Turning an obstruction into a proof obligation
-
-Distinguish a counterexample to the target from a counterexample to your induction hypothesis. Write the residual under the proposed transition. Decide whether a change of coordinates, an auxiliary potential, or a stronger invariant would remove that residual. Give an implication back to the locked statement. For polynomial telescoping, compare the local difference at independent state variables and prove a degree bound before accepting interpolation. Sum the verified local identity including the empty sum. A failure for all free states can still leave an identity on reachable states.
+For contradiction write the literal negation, construct the extremal object if one exists and isolate the contradictory inequalities. Return the derivation with its domains or the first implication that remains unjustified.

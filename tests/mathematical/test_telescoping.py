@@ -57,7 +57,7 @@ class Telescoping(unittest.TestCase):
     def test_bounded_failure(self):
         p = problem(degree=0)
         s = solve(start(p))["state"]
-        self.assertEqual(s["phase"], "THEORY")
+        self.assertEqual(s["phase"], "REVIEW")
         self.assertIn("obstruction", s["frontier"]["target"])
         self.assertIsNone(s["candidate"])
         t = SumTask.model_validate(p["task"])

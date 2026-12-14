@@ -1,3 +1,4 @@
+from arithmos.process import compatibility
 import json
 import shutil
 import subprocess
@@ -16,6 +17,7 @@ def project(a=2, b=3, c=2, step=1, budget=100):
 
 
 class Periodic(unittest.TestCase):
+    @compatibility()
     def test_resume_and_tampering(self):
         p = project()
         advance(p, 1)
@@ -78,7 +80,7 @@ class Periodic(unittest.TestCase):
             def run(*args):
                 return json.loads(
                     subprocess.check_output(
-                        [sys.executable, "-m", "arithmos.cli", "--db", d + "/db", *args]
+                        [sys.executable, "-m", "arithmos.cli", "--legacy", "--db", d + "/db", *args]
                     )
                 )
 
@@ -99,6 +101,7 @@ class Periodic(unittest.TestCase):
             self.assertEqual(run("project", "inspect", "parent"), parent)
 
     @unittest.skipUnless(shutil.which("lean"), "Lean unavailable")
+    @compatibility()
     def test_formal(self):
         for args in [(2, 3, 2), (7, 11, 58), (15, 16, 210)]:
             p = project(*args)

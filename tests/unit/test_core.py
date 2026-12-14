@@ -1,3 +1,4 @@
+from arithmos.process import compatibility
 import json
 import shutil
 import subprocess
@@ -141,11 +142,13 @@ class TestCore(unittest.TestCase):
         self.assertTrue(all(r["correct"] for r in benchmark()["records"]))
 
     @unittest.skipUnless(shutil.which("lean"), "Lean unavailable")
+    @compatibility()
     def test_lean(self):
         p = sample()
         advance(p)
         self.assertEqual(len(verify(p)["logs"]), 2)
 
+    @compatibility()
     def test_replay(self):
         with tempfile.TemporaryDirectory() as d:
             p = sample()
@@ -155,7 +158,7 @@ class TestCore(unittest.TestCase):
             with zipfile.ZipFile(path) as z:
                 z.extractall(d)
             subprocess.run(
-                [sys.executable, "-m", "arithmos.cli", "replay", "state.json"],
+                [sys.executable, "-m", "arithmos.cli", "--legacy", "replay", "state.json"],
                 cwd=d,
                 check=True,
                 capture_output=True,
@@ -167,7 +170,7 @@ class TestCore(unittest.TestCase):
             def run(*a):
                 return json.loads(
                     subprocess.check_output(
-                        [sys.executable, "-m", "arithmos.cli", "--db", d + "/db", *a]
+                        [sys.executable, "-m", "arithmos.cli", "--legacy", "--db", d + "/db", *a]
                     )
                 )
 
@@ -196,7 +199,7 @@ class TestCore(unittest.TestCase):
 
     def test_skill(self):
         with tempfile.TemporaryDirectory() as d:
-            script = [sys.executable, "install_skill.py", "--repo", d]
+            script = [sys.executable, "install_skill.py", "--legacy", "--repo", d]
             subprocess.run(script, capture_output=True, check=True)
             self.assertNotEqual(
                 subprocess.run(script, capture_output=True).returncode, 0
@@ -212,6 +215,7 @@ class TestCore(unittest.TestCase):
                 )
 
     @unittest.skipUnless(shutil.which("lean"), "Lean unavailable")
+    @compatibility()
     def test_positive(self):
         for p in (
             sample([0, -1, 0, 1], 6),

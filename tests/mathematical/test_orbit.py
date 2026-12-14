@@ -1,3 +1,4 @@
+from arithmos.process import compatibility
 import json
 import os
 import unittest
@@ -63,6 +64,7 @@ class OrbitTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             investigate(doc, r)
 
+    @compatibility()
     def test_scope(self):
         for dep in ("all0", "extra"):
             r = investigate(example("triangle"))
@@ -90,6 +92,7 @@ class OrbitTests(unittest.TestCase):
         self.assertEqual(r["status"], "PROVED_BY_INDUCTION")
 
     @unittest.skipUnless(os.getenv("ARITHMOS_LEAN24"), "requires Lean 4.24")
+    @compatibility()
     def test_lean(self):
         for name in ("triangle", "cassini", "cubes-orbit", "cubic-curve", "parabola"):
             source = investigate(example(name))["lean"]

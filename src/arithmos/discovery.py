@@ -4,6 +4,9 @@ import argparse, json, re, subprocess
 from pathlib import Path
 from .hermes import (
     accept,
+    assess,
+    assisted,
+    handoff,
     advance,
     charge,
     context,
@@ -35,6 +38,7 @@ def route(packet, obstacle=None, native=None):
     role = {
         "REVIEW": "APORIA",
         "CANDIDATE": "ELEGCHOS",
+        "ASSISTED_REVIEW": "HERMES",
         "AUDITED": "AXIOMA",
         "VERIFIED": "STOP",
     }.get(s["phase"])
@@ -244,6 +248,7 @@ def solve(packet):
         "algebra" if task["kind"] in ("identity", "recurrence_sum") else "invariant"
     )
     require(s.get("required_method", method) == method, "wrong strategy")
+    require(method not in s.get("retired", {}).get("target", []), "retired method")
     charge(s, method, digest(["derive", task]))
     result = derive(task)
     if result["kind"] == "failed":
@@ -262,6 +267,7 @@ def solve(packet):
                 "trace"
             ][-1]["obstruction"]
             failed["frontier"]["target"]["excluded_degree"] = task.get("degree", 5)
+            assess(failed, "target", method, "certificate_exclusion", True)
         failed["seen"].append(digest(["derive", task]))
         return seal(failed)
     s.update(phase="CANDIDATE", candidate=result, parent=packet["sha256"])
@@ -338,11 +344,13 @@ def audit(packet, anchor):
 
 
 def final(packet, anchor, mathlib=True):
-    s = unpack(packet)
-    require(
-        s["phase"] == "AUDITED" and encode(audit(packet, anchor)) == encode(packet),
-        "final audit required",
-    )
+    from .process import authorize
+
+    with authorize(packet, anchor):
+        return _compile(unpack(packet), anchor, mathlib)
+
+
+def _compile(s, anchor, mathlib):
     task = anchor["task"]
     from .modules.theoretica.orbit import certify
 
@@ -396,14 +404,30 @@ def read(path):
 
 
 def main():
-    p = argparse.ArgumentParser(prog="arithmos2")
+    import sys
+
+    if sys.argv[1:] == ["doctor"]:
+        from .diagnostics import inspect
+
+        print(encode(inspect("arithmos.sqlite")))
+        return
+    if sys.argv[1:2] == ["--legacy"]:
+        from .cli import legacy
+        from .process import compatibility
+
+        with compatibility():
+            return legacy(sys.argv[2:])
+    p = argparse.ArgumentParser(
+        allow_abbrev=False, epilog="Use --legacy COMMAND for archived 1.1 operations."
+    )
     p.add_argument(
         "action",
-        choices="start route accept context solve audit final rank scan".split(),
+        choices="start route accept context solve audit final rank scan follow review handoff".split(),
     )
     p.add_argument("file")
     p.add_argument("--original")
     p.add_argument("--events")
+    p.add_argument("--review")
     p.add_argument("--query", default="")
     p.add_argument("--total", type=int, default=24)
     p.add_argument("--per-method", type=int, default=6)
@@ -424,14 +448,18 @@ def main():
             out = accept(doc, read(a.events))
         elif a.action == "solve":
             out = solve(doc)
+        elif a.action in ("review", "handoff"):
+            out = (assisted if a.action == "review" else handoff)(
+                doc, read(a.original), read(a.review)
+            )
         elif a.action == "audit":
             out = audit(doc, read(a.original))
         elif a.action == "final":
             out = final(doc, read(a.original), not a.lean_only)
         else:
-            from .heuresis import rank, scan
+            from .heuresis import rank, scan, follow
 
-            out = rank(doc) if a.action == "rank" else scan(doc)
+            out = {"rank": rank, "scan": scan, "follow": follow}[a.action](doc)
         if a.output:
             from .artifacts import store
 

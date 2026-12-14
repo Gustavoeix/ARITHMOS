@@ -1,7 +1,8 @@
 # Changes
 ## 2.0.0 • Discovery infrastructure
+- Unified both CLIs behind discovery and the final proof gate. Added frontier-sensitive APORIA, evidence-producing HEURESIS trials, selective ChatGPT protocols and assisted HERMES review.
 - Added obstruction-guided telescoping for weighted sums of first and second powers along inhomogeneous second-order recurrences, with delayed Lean certification.
-- Added selective strategy routing, portable HERMES deltas, evidence triage, gated formalization and offline paired scoring. Legacy operations remain under arithmos. See ARITHMOS-2.md.
+- Added selective strategy routing, portable HERMES deltas, evidence triage, gated formalization and offline paired scoring. Legacy CLI operations require `arithmos --legacy`. See ARITHMOS-2.md.
 
 ## Unreleased
 - Added replayable proof graphs for integer polynomial orbits, invariant loci, recursive lemma discovery, strategy transfer and Lean proof generation.

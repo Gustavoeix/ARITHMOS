@@ -1,5 +1,6 @@
 """Bounded investigations. Each solver declares what its coverage proves."""
 
+from arithmos.process import formal_only
 import math
 import time
 from fractions import Fraction
@@ -353,6 +354,7 @@ def review_task(p, t, cap, encode):
         raise ValueError("invalid certificate")
 
 
+@formal_only
 def lean_task(t, w):
     if isinstance(t, Squares) and w:
         return f"""theorem witness : ∃ x y : Nat, x^2 + y^2 = {t.target} := by

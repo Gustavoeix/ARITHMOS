@@ -1,3 +1,4 @@
+from arithmos.process import compatibility
 import json
 import os
 import shutil
@@ -81,6 +82,7 @@ class Expedition(unittest.TestCase):
         with self.assertRaises(ValueError):
             confirm(p["certificates"], s)
 
+    @compatibility()
     def test_archived_proofs(self):
         p = fixture("study")
         s = fixture("survey")
@@ -109,6 +111,7 @@ class Expedition(unittest.TestCase):
         shutil.which(os.getenv("ARITHMOS_LEAN24", "lean-4.24.0")),
         "Lean 4.24 unavailable",
     )
+    @compatibility()
     def test_lean(self):
         rows = [lift(94441), lift(169)]
         self.assertEqual(len(compile_twice(batch_source(rows), "test")["logs"]), 2)
@@ -128,6 +131,7 @@ class Expedition(unittest.TestCase):
         with self.assertRaises(ValueError):
             confirm(p["certificates"], s)
 
+    @compatibility()
     def test_prime_receipts(self):
         from arithmos.ledger import digest
 

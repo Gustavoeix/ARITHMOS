@@ -1,5 +1,6 @@
 """Discover residue-specific natural witnesses for linear progressions."""
 
+from arithmos.process import formal_only
 from math import gcd
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
@@ -77,6 +78,7 @@ def synthesize(t, start, end, review=False, table=None, metrics=None):
     return end, "UNRESOLVED", None, None
 
 
+@formal_only
 def formal_progression(t, status, proof):
     goal = f"∀ n : Nat, ∃ x y : Nat, {t.a}*x + {t.b}*y = {t.c} + {t.step}*n"
     if status == "REFUTED":

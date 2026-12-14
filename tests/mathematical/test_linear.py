@@ -1,3 +1,4 @@
+from arithmos.process import compatibility
 import unittest, shutil
 from arithmos.linear import Linear, solve_linear
 from arithmos.ledger import create, Statement, advance, audit
@@ -18,6 +19,7 @@ class LinearTests(unittest.TestCase):
                         self.assertEqual(status, "NO_SOLUTION")
 
     @unittest.skipUnless(shutil.which("lean"), "Lean unavailable")
+    @compatibility()
     def test_formal(self):
         for c in (14, 15, 16, 0):
             p = create(
@@ -36,6 +38,7 @@ class LinearTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit(p)
 
+    @compatibility()
     def test_limited_template(self):
         p = create(
             Statement(
@@ -51,6 +54,7 @@ class LinearTests(unittest.TestCase):
             formal(p)
 
     @unittest.skipUnless(shutil.which("lean"), "Lean unavailable")
+    @compatibility()
     def test_family(self):
         p = create(
             Statement(

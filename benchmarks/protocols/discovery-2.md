@@ -19,21 +19,25 @@ Exemplo sintético sem rede para fontes.json
 [{"source":"fixture","url":"https://example.org/test","excerpt":"Open problem 1. Synthetic placeholder for a parser test."}]
 ```
 
-A extração por termos-chave produz pistas incertas. Retorne ao documento primário, verifique a formulação e registre a justificativa de tratabilidade. A CLI não decide autonomamente se um resultado da literatura resolve outro. O modelo ativo ou um avaliador prepara o lote de candidatos. O comando `arithmos2 rank candidatos.json` não usa rede.
+scan separa trechos de definições, conjecturas e afirmações vizinhas, com posições no texto normalizado e indicação de truncamento. Confirme manualmente fórmulas, limites e tabelas no documento original. `arithmos follow consulta.json` consulta arXiv e Crossref uma vez por fonte a partir de title e até dois aliases. Confira versões posteriores, campos de atualização, retratações e equivalências. Metadados não decidem se uma citação resolve o problema. A consulta externa é opcional e a classificação é local.
+
+Exemplo sintético para `arithmos rank candidatos.json`
 
 ```json
-[{
-  "paper":"synthetic-source-v1",
-  "original":"Synthetic example for checking the ranking interface.",
-  "signals":["recurrence","universal"],
-  "plan":{"method":"compare first differences","obstacle":"boundary terms","test":"derive a lifting identity"},
-  "evidence":[]
-}]
+[{"paper":"fixture","original":"For n >= 0, u(n+2) = (1)u(n+1) + (-2)u(n), u(0) = 1, u(1) = 2. For every n >= 0, u(n) != 18.","recurrence":{"a":1,"b":-2,"first":1,"second":2,"avoid":18},"evidence":[]}]
 ```
 
-Cada registro em evidence inclui kind, url, finding, date em AAAA-MM-DD e verdict. As cinco categorias são primary, solutions, equivalence, corrections e related. Para REPORTED_OPEN exige-se fonte primária com veredito open, demais categorias com clear, pelo menos dois URLs distintos e registros recentes em até 90 dias. O avaliador deve confirmar independência real das fontes. Use unknown para lacunas e solved ou conflict para exclusão. Um problema não verificado vai para verify. Somente problemas com plano e cobertura documental podem aparecer em deepen. Isso documenta a situação relatada pelas fontes até uma data. Não estabelece ausência de solução em toda a literatura.
+O enunciado deve coincidir com recurrence_text. O teste verifica os primeiros termos e condições de crescimento que excluem o alvo. Depois detecta ciclos do par de estados nos módulos 2, 3, 5, 7 e 11, trata todo o pré-período e intersecta as classes sobreviventes até período conjunto 4096. Testa valores exatos nos índices sobreviventes de baixo custo. A restrição aos índices restantes é uma redução necessária com condição suficiente explícita para fechar a prova. Reaproveita os ciclos para diferentes alvos da mesma recorrência. A razão de classes restantes mede cobertura e não probabilidade de êxito.
 
-O ranking usa até quatro pontos de sinais estruturais, quatro pela presença de método, obstáculo e teste, e até dois por irmãos no mesmo artigo. Esses pesos são escolhas de engenharia sem calibração probabilística. A relevância e a substância do plano requerem leitura crítica. A triagem examina por padrão os três melhores planos elegíveis. Os sinais suportados são recurrence, identity, universal, finite, parametric, theorem e sparse-literature.
+Alternativas de entrada
+
+- samples contém de 8 a 80 termos. O ajuste racional de ordem dois reserva os três últimos para tentativa de refutação. Um ajuste empírico só pode ir para explore.
+- task com identidade ou órbita no pacote Python permite procurar uma violação ou lei de preservação direta. No script portátil, use os testes de recorrência ou uma análise convencional.
+- argument com reduction, lifting, attack e remaining contém trabalho do modelo para escrutínio em audit. Um plano ou uma lista de palavras-chave não gera recomendação.
+
+Cada item de evidence exige kind, url, finding, date em AAAA-MM-DD e verdict. Exige-se primary com open e solutions, equivalence, corrections, related com clear, até 90 dias e pelo menos dois hosts distintos. Use unknown para dúvida e conflict ou solved para exclusão. Hosts diferentes não garantem fontes independentes. O avaliador deve conferir os documentos. REPORTED_OPEN descreve os pareceres recebidos em determinada data e não uma prova de ineditismo.
+
+O orçamento padrão é de até nove pilotos e três itens por fila. verify exige reconhecimento documental adicional. deepen recebe somente reduções exatas com REPORTED_OPEN e inclui um objeto problem utilizável por HERMES. Respostas candidatas completas vão para audit. Identificadores repetidos ou conflitantes exigem reconciliação. O modelo deve avaliar se a redução realmente facilita a parte restante antes de aprofundar.
 
 ## Protocolo reservado sem chamadas automáticas
 

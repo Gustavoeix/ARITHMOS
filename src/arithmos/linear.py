@@ -1,5 +1,6 @@
 """Natural solutions to a*x+b*y=c via congruence and independent enumeration."""
 
+from arithmos.process import formal_only
 from math import gcd
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
@@ -35,6 +36,7 @@ def solve_linear(t, review=False):
     return 1, "EXISTENCE_WITNESS", dict(x=x, y=(c - a * x) // b), None
 
 
+@formal_only
 def formal_linear(t, w):
     goal = f"∃ x y : Nat, {t.a}*x + {t.b}*y = {t.c}"
     if w:
@@ -82,6 +84,7 @@ def synthesize_family(t, review=False):
     return 1, "AFFINE_WITNESSES", None, dict(base=base, slope=slope)
 
 
+@formal_only
 def formal_family(t, proof):
     base, slope = proof["base"], proof["slope"]
     return f"""theorem result : ∀ n : Nat, ∃ x y : Nat, {t.a}*x + {t.b}*y = {t.c} + {t.step}*n := by

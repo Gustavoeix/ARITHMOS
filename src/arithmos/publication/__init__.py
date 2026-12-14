@@ -203,7 +203,7 @@ def article(p):
     )
     section(
         "Reproduction and disclosure",
-        "Run python -m arithmos.cli replay state.json in the extracted bundle.",
+        "Run python -m arithmos.cli --legacy replay state.json in the extracted bundle.",
         "Software generated this document. AI assistance may have contributed to research design. Human approval is required before release.",
     )
     text.extend(

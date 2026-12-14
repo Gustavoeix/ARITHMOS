@@ -372,6 +372,7 @@ tests/integration/test_expedition.py
 tests/integration/test_extension.py
 tests/integration/test_index.py
 tests/integration/test_memory.py
+tests/integration/test_refinement.py
 tests/integration/test_residues.py
 tests/mathematical/__init__.py
 tests/mathematical/test_discovery.py

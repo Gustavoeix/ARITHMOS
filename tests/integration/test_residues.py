@@ -1,3 +1,4 @@
+from arithmos.process import compatibility
 import unittest
 import shutil
 from unittest.mock import patch
@@ -57,6 +58,7 @@ class Reuse(unittest.TestCase):
                 self.assertEqual(manage(self.l, "status")["active"], BASE)
 
     @unittest.skipUnless(shutil.which("lean"), "Lean unavailable")
+    @compatibility()
     def test_promotion(self):
         for c in (2, 4):
             p = job(c)

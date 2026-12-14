@@ -1,5 +1,6 @@
 """Justification DAG. Induction hypotheses are scoped inside the step rule."""
 
+from arithmos.process import formal_only
 from graphlib import TopologicalSorter, CycleError
 from ...invention import display, value
 
@@ -57,6 +58,7 @@ def close(nodes, basis, steps, initial, a, b):
         )
 
 
+@formal_only
 def lean(basis, steps, start, a, b, *, witness_index=None):
     body = [
         "set_option linter.unusedVariables false",
@@ -130,12 +132,14 @@ def lean(basis, steps, start, a, b, *, witness_index=None):
     return "\n".join(body) + "\n"
 
 
+@formal_only
 def mathlib(source):
     return "import Mathlib.Tactic.Ring.Basic\n" + source.replace(
         "  grind\n", "  ring1\n"
     )
 
 
+@formal_only
 def certify(source, use_mathlib=False):
     import os, shutil, tempfile
     from pathlib import Path

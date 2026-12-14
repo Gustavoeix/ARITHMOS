@@ -8,6 +8,55 @@ import tempfile
 from pathlib import Path
 
 
+from contextlib import contextmanager
+from contextvars import ContextVar
+from functools import wraps
+
+_permission = ContextVar("arithmos_formalization", default=None)
+
+
+@contextmanager
+def _scope(mode):
+    token = _permission.set(mode)
+    try:
+        yield
+    finally:
+        _permission.reset(token)
+
+
+def compatibility():
+    """Explicit opt-in to the archived 1.1 workflows, never set by packet data."""
+    return _scope("legacy")
+
+
+def enabled():
+    return _permission.get() is not None
+
+
+def formal_only(fn):
+    @wraps(fn)
+    def guarded(*args, **kw):
+        if not enabled():
+            raise ValueError(
+                "AXIOMA locked: use final after audit or explicit --legacy"
+            )
+        return fn(*args, **kw)
+
+    return guarded
+
+
+def authorize(packet, anchor):
+    from .discovery import audit
+    from .hermes import unpack, encode, require
+
+    s = unpack(packet)
+    require(
+        s["phase"] == "AUDITED" and encode(audit(packet, anchor)) == encode(packet),
+        "final audit required",
+    )
+    return _scope("audited")
+
+
 def limits():
     import resource
 
@@ -23,6 +72,8 @@ def limits():
 
 
 def execute(binary, args, cwd, *, lean_path=None):
+    if any(str(arg).endswith(".lean") for arg in args) and not enabled():
+        raise ValueError("AXIOMA locked")
     kwargs = {}
     if sys.platform.startswith("linux"):
         kwargs["preexec_fn"] = limits

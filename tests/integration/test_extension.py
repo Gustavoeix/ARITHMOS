@@ -1,3 +1,4 @@
+from arithmos.process import compatibility
 import math
 import shutil
 import tempfile
@@ -146,6 +147,7 @@ class Math(unittest.TestCase):
         self.assertEqual(r["invalid_closures"] + r["false_equivalences"], 0)
         self.assertTrue(all(x["correct"] for x in r["domains"]))
 
+    @compatibility()
     def test_formal_unavailable(self):
         p = job("squares")
         advance(p)
@@ -156,6 +158,7 @@ class Math(unittest.TestCase):
             verify(p)
 
     @unittest.skipUnless(shutil.which("lean"), "no Lean")
+    @compatibility()
     def test_receipts(self):
         for k in ["prime", "squares"]:
             p = job(k, profile="HIGH")
@@ -283,6 +286,7 @@ class Integration(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             dashboard(self.l, f)
 
+    @compatibility()
     def test_article(self):
         self.assertNotIn(r"\input", escape(r"\input{danger}"))
         p = job("sum")

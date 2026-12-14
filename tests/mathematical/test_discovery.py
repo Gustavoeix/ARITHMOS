@@ -1,3 +1,4 @@
+from arithmos.process import compatibility
 import os
 import shutil
 import tempfile
@@ -44,6 +45,7 @@ class Discovery(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Identity(kind="identity", left=text, right="x")
 
+    @compatibility()
     def test_checked_identity(self):
         p = project("identity")
         advance(p, 10)
@@ -83,6 +85,7 @@ class Discovery(unittest.TestCase):
         self.assertEqual(p["discovery"]["scale"], 4)
         self.assertEqual([v["c"] for v in p["discovery"]["terms"]], [1, -2, 1])
 
+    @compatibility()
     def test_no_invention(self):
         t = MapTask(kind="map", first=[dict(c=2, x=1)], second=[dict(c=3, y=1)])
         p = create(Statement(original=t.text(), task=t, source="test"))
@@ -101,6 +104,7 @@ class Discovery(unittest.TestCase):
                 check(t, cert)
 
     @unittest.skipUnless(has_lean, "optional Lean 4.24")
+    @compatibility()
     def test_kernels(self):
         for name in ("identity", "pell", "shear", "telescope", "sum"):
             p = project(name)
@@ -112,6 +116,7 @@ class Discovery(unittest.TestCase):
                 audit(p)
 
     @unittest.skipUnless(has_lean, "optional Lean 4.24")
+    @compatibility()
     def test_false_identity(self):
         p = create(
             Statement(
@@ -165,6 +170,7 @@ class Adaptive(unittest.TestCase):
         self.assertFalse(self.l.load("demo-map-1")["receipts"])
 
     @unittest.skipUnless(has_lean, "optional Lean 4.24")
+    @compatibility()
     def test_rollback(self):
         self.a.limit = 2
         self.assertEqual(self.run_lab()["reason"], "CASE_CAP")
@@ -185,6 +191,7 @@ class Adaptive(unittest.TestCase):
             self.assertEqual(registry(self.l)["active"], BASE)
 
     @unittest.skipUnless(has_lean, "optional Lean 4.24")
+    @compatibility()
     def test_generalization(self):
         with self.l.db:
             self.l.db.execute("BEGIN IMMEDIATE")

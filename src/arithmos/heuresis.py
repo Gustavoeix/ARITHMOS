@@ -6,7 +6,17 @@ from collections import Counter
 from html.parser import HTMLParser
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, build_opener
-from .hermes import digest, require, text, strings
+
+if __package__:
+    from .hermes import digest, require, text, strings
+else:
+    import runpy
+    from pathlib import Path
+
+    portable = runpy.run_path(str(Path(__file__).with_name("hermes.py")))
+    digest, require, text, strings = (
+        portable[k] for k in ("digest", "require", "text", "strings")
+    )
 
 SOURCES = {
     "arxiv": {"arxiv.org", "export.arxiv.org"},
@@ -14,15 +24,6 @@ SOURCES = {
     "oeis": {"oeis.org"},
     "erdos": {"www.erdosproblems.com", "erdosproblems.com"},
     "crossref": {"api.crossref.org"},
-}
-SIGNALS = {
-    "recurrence",
-    "identity",
-    "universal",
-    "finite",
-    "parametric",
-    "theorem",
-    "sparse-literature",
 }
 
 
@@ -66,7 +67,14 @@ def search_urls(query):
 
 
 def retrieve(db, source, url):
-    from .providers import FixedHost
+    if __package__:
+        from .providers import FixedHost
+    else:
+        from urllib.request import HTTPRedirectHandler
+
+        class FixedHost(HTTPRedirectHandler):
+            def redirect_request(self, *args):
+                raise ValueError("redirect rejected")
 
     parsed = urlsplit(url)
     require(
@@ -125,6 +133,52 @@ def scan(requests, cache="heuresis.sqlite"):
                         if supplied
                         else retrieve(db, source, url)
                     )
+                    records = []
+                    if source in ("crossref", "oeis") and body.lstrip().startswith(
+                        ("{", "[")
+                    ):
+                        parsed = json.loads(body)
+                        if source == "crossref":
+                            message = parsed.get("message", {})
+                            articles = message.get("items", [message])
+                            for article in articles[:8]:
+                                records.append(
+                                    {
+                                        k: article[k]
+                                        for k in (
+                                            "DOI",
+                                            "title",
+                                            "published",
+                                            "update-to",
+                                            "relation",
+                                        )
+                                        if k in article
+                                    }
+                                )
+                        else:
+                            articles = (
+                                parsed
+                                if isinstance(parsed, list)
+                                else parsed.get("results", [])
+                            )
+                            records = [
+                                dict(number=a.get("number"), title=a.get("name"))
+                                for a in articles[:8]
+                            ]
+                    elif source == "arxiv" and "<entry>" in body:
+                        import xml.etree.ElementTree as ET
+
+                        try:
+                            root = ET.fromstring(body)
+                        except ET.ParseError as exc:
+                            raise ValueError("invalid feed") from exc
+                        for article in root.findall("{*}entry")[:8]:
+                            records.append(
+                                {
+                                    k: article.findtext("{*}" + k)
+                                    for k in ("id", "title", "published", "updated")
+                                }
+                            )
                     parser = Extract()
                     parser.feed(body)
                     content = " ".join(" ".join(parser.parts).split())
@@ -147,9 +201,26 @@ def scan(requests, cache="heuresis.sqlite"):
                             snapshot=digest(body),
                             status="UNCERTAIN",
                             leads=excerpts,
+                            records=records,
+                            sections=extract(content),
+                            references=list(
+                                dict.fromkeys(
+                                    re.findall(
+                                        r"(?:10\.\d{4,9}/[^\s\"<>]+|arXiv:\d{4}\.\d+|A\d{6})",
+                                        content,
+                                        re.I,
+                                    )
+                                )
+                            )[:16],
                         )
                     )
-                except (ValueError, OSError, KeyError) as exc:
+                except (
+                    ValueError,
+                    OSError,
+                    KeyError,
+                    AttributeError,
+                    TypeError,
+                ) as exc:
                     out.append(
                         dict(
                             source=source,
@@ -163,6 +234,271 @@ def scan(requests, cache="heuresis.sqlite"):
     return out
 
 
+def extract(content):
+    """Tentative statement boundaries, retaining locations in normalized text."""
+    marks = list(
+        re.finditer(
+            r"\b(definition|definição|conjecture|conjectura|open problem|question|theorem|lemma|proof|remark|erratum|correction|counterexample)\s*(?:no\.?\s*)?(?:\d+(?:\.\d+)*)?\s*[.:]?",
+            content,
+            re.I,
+        )
+    )
+    sections = []
+    for i, m in enumerate(marks[:20]):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(content)
+        sections.append(
+            dict(
+                kind=m[1].casefold(),
+                offset=m.start(),
+                excerpt=content[m.start() : min(end, m.start() + 1200)].strip(),
+                truncated=end - m.start() > 1200,
+            )
+        )
+    return sections
+
+
+def follow(item, cache="heuresis.sqlite"):
+    """Explicit second pass. Alternative names are supplied by the reader."""
+    names = [text(item["title"], 100), *strings(item.get("aliases", []))]
+    require(len(names) <= 3, "at most two equivalent formulations")
+    # One request per provider. Do not silently bypass the provider cooldown.
+    terms = [text(n, 100) for n in dict.fromkeys(names)]
+    query = " OR ".join('"' + n + '"' for n in terms)
+    urls = [
+        dict(
+            source="arxiv",
+            url="https://export.arxiv.org/api/query?"
+            + urlencode(
+                dict(
+                    search_query=" OR ".join('all:"' + n + '"' for n in terms),
+                    max_results=8,
+                    sortBy="submittedDate",
+                    sortOrder="descending",
+                )
+            ),
+        ),
+        dict(
+            source="crossref",
+            url="https://api.crossref.org/works?"
+            + urlencode(
+                {
+                    "query.bibliographic": query
+                    + " solution correction counterexample",
+                    "rows": 8,
+                    "sort": "published",
+                    "order": "desc",
+                }
+            ),
+        ),
+    ]
+    return dict(queries=terms, records=scan(urls, cache), status="REVIEW_REQUIRED")
+
+
+def recurrence_text(params):
+    require(
+        type(params) == dict
+        and set(params) == {"a", "b", "first", "second", "avoid"}
+        and all(type(v) == int and abs(v) <= 10000 for v in params.values()),
+        "integer recurrence parameters required",
+    )
+    return "For n >= 0, u(n+2) = ({a})u(n+1) + ({b})u(n), u(0) = {first}, u(1) = {second}. For every n >= 0, u(n) != {avoid}.".format(
+        **params
+    )
+
+
+def modular_probe(params, cache):
+    """Reduce avoidance to arithmetic progressions using exact finite-state cycles."""
+    from math import isqrt, lcm
+
+    a, b, x, y, target = (params[k] for k in ("a", "b", "first", "second", "avoid"))
+    family = digest([a, b, x, y])
+    disc = a * a + 4 * b
+    structural = {
+        "discriminant": disc,
+        "integer_roots": disc >= 0 and isqrt(disc) ** 2 == disc,
+    }
+
+    def report(kind, **kw):
+        return dict(outcome=kind, mechanism=family, structure=structural, **kw)
+
+    seq = [x, y]
+
+    def term(n):
+        while len(seq) <= n:
+            seq.append(a * seq[-1] + b * seq[-2])
+        return seq[n]
+
+    for n in range(8):
+        if term(n) == target:
+            return report("WITNESS", index=n, value=target)
+    # Check simple invariant cones before investing in congruences.
+    left, right = term(6), term(7)
+    if abs(right) > abs(target):
+        if abs(a) >= abs(b) + 1 and abs(right) >= abs(left):
+            return report(
+                "ESCAPE",
+                index=7,
+                pair=[left, right],
+                reason="Reverse triangle inequality preserves |next| >= |current| > |target|.",
+            )
+        if a >= 1 and b >= 0 and left * right >= 0:
+            return report(
+                "ESCAPE",
+                index=7,
+                pair=[left, right],
+                reason="Both states have the same weak sign, preserved with nondecreasing magnitude.",
+            )
+    offset, period = 0, 1
+    residues = [0]
+    laws = []
+    for modulus in (2, 3, 5, 7, 11):
+        key = (family, modulus)
+        if key not in cache:
+            seen = {}
+            u, v = x % modulus, y % modulus
+            while (u, v) not in seen:
+                seen[u, v] = len(seen)
+                u, v = v, (a * v + b * u) % modulus
+            cache[key] = (seen[u, v], len(seen) - seen[u, v], [i for i, j in seen])
+        start, cycle, values = cache[key]
+        new = lcm(period, cycle)
+        if new > 4096:
+            continue
+        for n in range(offset, start):
+            if term(n) == target:
+                return report("WITNESS", index=n, value=target)
+        offset = max(offset, start)
+        possible = {
+            i % cycle
+            for i in range(start, len(values))
+            if values[i] == target % modulus
+        }
+        allowed = set(residues)
+        candidates = [
+            i for i in range(new) if i % period in allowed and i % cycle in possible
+        ]
+        if len(candidates) * period == len(residues) * new:
+            continue
+        period, residues = new, candidates
+        laws.append(
+            dict(modulus=modulus, start=start, period=cycle, residues=sorted(possible))
+        )
+        if not residues:
+            return report("MODULAR_PROOF", prefix=offset, laws=laws)
+        # Attack the first exact terms in surviving classes rather than dense enumeration.
+        for i in residues[:6]:
+            n = offset + (i - offset) % period
+            if n <= 160 and term(n) == target:
+                return report("WITNESS", index=n, value=target)
+    if not laws:
+        return report("NO_REDUCTION")
+    return report(
+        "REDUCTION",
+        prefix=offset,
+        period=period,
+        surviving=len(residues),
+        first_classes=residues[:12],
+        laws=laws,
+        sufficient="Exclude equality on each surviving progression from the prefix onward.",
+    )
+
+
+def infer_recurrence(values):
+    """Fit to a prefix, reserve the final three values. No universal claim."""
+    from fractions import Fraction
+
+    require(
+        isinstance(values, list)
+        and 8 <= len(values) <= 80
+        and all(type(x) == int and abs(x) <= 10**80 for x in values),
+        "supply 8..80 bounded exact terms",
+    )
+    triples = list(zip(values[1:], values, values[2:]))
+    training = triples[:-3]
+    for i, (x, y, z) in enumerate(training):
+        for u, v, w in training[i + 1 :]:
+            det = x * v - y * u
+            if not det:
+                continue
+            a, b = Fraction(z * v - y * w, det), Fraction(x * w - z * u, det)
+            if not all(a * m + b * n == p for m, n, p in training):
+                return None
+            return dict(
+                a=str(a),
+                b=str(b),
+                tested=3,
+                holdout=all(a * m + b * n == p for m, n, p in triples[-3:]),
+                scope="finite hypothesis only",
+            )
+    return None
+
+
+def pilot(item, cache):
+    params = item.get("recurrence")
+    if params is not None:
+        require(
+            recurrence_text(params) == item["original"],
+            "pilot does not match the statement",
+        )
+        return modular_probe(params, cache)
+    task = item.get("task")
+    if task and __package__:
+        if task["kind"] == "identity":
+            from .identities import Identity
+            from .discovery import derive
+
+            require(
+                Identity.model_validate(task).text() == item["original"],
+                "identity mismatch",
+            )
+            result = derive(task)
+            return dict(
+                outcome="WITNESS" if result.get("witness") else "IDENTITY",
+                argument=result["argument"],
+            )
+        if task["kind"] == "orbit":
+            from .discovery import direct_orbit, orbit_data
+            from .hermes import encode
+            from .invention import display, value
+
+            require(
+                item["original"]
+                == "For every n >= 0, the specified orbit satisfies goal = 0. "
+                + encode(task["data"]),
+                "orbit mismatch",
+            )
+            p, start, a, b = orbit_data(task)
+            x, y = start
+            for n in range(6):
+                if value(p, x, y):
+                    return dict(outcome="WITNESS", index=n, point=[x, y])
+                x, y = value(a, x, y), value(b, x, y)
+                if max(x.bit_length(), y.bit_length()) > 256:
+                    break
+            closure = direct_orbit(task)
+            if closure:
+                return dict(outcome="INVARIANT", cofactor=display(closure[1][0][0]))
+            return dict(outcome="NO_REDUCTION")
+    if "samples" in item:
+        hypothesis = infer_recurrence(item["samples"])
+        if hypothesis:
+            return dict(
+                outcome="EMPIRICAL" if hypothesis["holdout"] else "FALSIFIED_FIT",
+                hypothesis=hypothesis,
+            )
+    # External arguments are preserved for adversarial inspection, never auto-promoted.
+    attack = item.get("argument")
+    if attack:
+        return dict(
+            outcome="ASSISTED_REVIEW",
+            **{
+                k: text(attack[k])
+                for k in ("reduction", "lifting", "attack", "remaining")
+            },
+        )
+    return dict(outcome="NO_PILOT")
+
+
 def rank(items, limit=3, today=None):
     today = today or date.today()
     require(
@@ -174,13 +510,6 @@ def rank(items, limit=3, today=None):
         original = text(item["original"], 12000)
         key = digest(" ".join(original.split()))
         paper = text(item["paper"], 1000)
-        plan = item.get("plan", {})
-        signals = set(strings(item.get("signals", [])))
-        require(signals <= SIGNALS, "unrecognized signals")
-        useful = all(
-            isinstance(plan.get(k), str) and len(plan[k].strip()) >= 8
-            for k in ("method", "obstacle", "test")
-        )
         checks = {}
         for ev in item.get("evidence", []):
             kind = ev["kind"]
@@ -189,7 +518,11 @@ def rank(items, limit=3, today=None):
                 in ("primary", "solutions", "equivalence", "corrections", "related"),
                 "unknown review category",
             )
-            require(text(ev["url"], 1000).startswith("https://"), "source needed")
+            require(
+                text(ev["url"], 1000).startswith("https://")
+                and urlsplit(ev["url"]).hostname,
+                "source needed",
+            )
             text(ev["finding"])
             age = (today - date.fromisoformat(ev["date"])).days
             require(
@@ -209,9 +542,23 @@ def rank(items, limit=3, today=None):
                 for v, d, _ in checks.get(k, [])
             )
         ]
-        if len({u for rows in checks.values() for _, d, u in rows if d <= 90}) < 2:
+        if (
+            len(
+                {
+                    urlsplit(u).hostname.removeprefix("www.")
+                    for rows in checks.values()
+                    for _, d, u in rows
+                    if d <= 90
+                }
+            )
+            < 2
+        ):
             needed.append("independent reference")
-        if any(v == "unknown" for rows in checks.values() for v, _, _ in rows):
+        if any(
+            v != ("open" if k == "primary" else "clear")
+            for k, rows in checks.items()
+            for v, _, _ in rows
+        ):
             needed.append("unresolved evidence")
         status = "EXCLUDED" if conflict else "UNCERTAIN" if needed else "REPORTED_OPEN"
         if key in candidates:
@@ -227,35 +574,86 @@ def rank(items, limit=3, today=None):
             paper=paper,
             status=status,
             missing=needed,
-            signals=sorted(signals),
-            plan=plan,
-            concrete=useful,
+            input=item,
             source_records=item.get("evidence", []),
         )
+    cache = {}
+    remaining = limit * 3
+    for c in sorted(candidates.values(), key=lambda x: x["status"] != "REPORTED_OPEN"):
+        item = c.pop("input")
+        if c["status"] == "EXCLUDED" or not remaining:
+            trial = {"outcome": "SKIPPED"}
+        else:
+            trial = pilot(item, cache)
+            if trial["outcome"] != "NO_PILOT":
+                remaining -= 1
+        c["trial"] = trial
+        if trial["outcome"] == "REDUCTION" and c["status"] == "REPORTED_OPEN":
+            c["problem"] = dict(
+                original=c["original"],
+                references=list(dict.fromkeys(e["url"] for e in c["source_records"])),
+                obstacle="Residual index classes. "
+                + json.dumps(trial["laws"], separators=(",", ":")),
+                sufficient=trial["sufficient"]
+                + " Prefix checked through indices below "
+                + str(trial["prefix"])
+                + ".",
+            )
+        family = trial.get("mechanism")
+        if family:
+            families[family] += 1
     for c in candidates.values():
-        if c["concrete"] and c["status"] != "EXCLUDED":
-            families[c["paper"]] += 1
-    for c in candidates.values():
-        c["siblings"] = max(0, families[c["paper"]] - 1)
-        c["priority_points"] = (
-            min(4, len(c["signals"])) + 4 * int(c["concrete"]) + min(2, c["siblings"])
-        )
-    ordered = sorted(
-        candidates.values(),
-        key=lambda c: (
-            c["status"] == "EXCLUDED",
-            not c["concrete"],
-            -c["priority_points"],
+        t = c["trial"]
+        c["siblings"] = max(0, families[t.get("mechanism")] - 1)
+
+    def order(c):
+        t = c["trial"]
+        return (
+            c["status"] != "REPORTED_OPEN",
+            t["outcome"] != "REDUCTION",
+            t.get("surviving", 1) / t.get("period", 1),
+            -c["siblings"],
             c["id"],
-        ),
-    )
-    shortlist = [c for c in ordered if c["concrete"] and c["status"] != "EXCLUDED"][
-        :limit
-    ]
+        )
+
+    ordered = sorted(candidates.values(), key=order)
+
+    def queue(outcomes, status=None):
+        return [
+            c["id"]
+            for c in ordered
+            if c["trial"]["outcome"] in outcomes
+            and (not status or c["status"] == status)
+        ][:limit]
+
     return dict(
         as_of=today.isoformat(),
         candidates=ordered,
-        verify=[c["id"] for c in shortlist if c["missing"]],
-        deepen=[c["id"] for c in shortlist if not c["missing"]],
-        scope="heuristic ranking from supplied reviews, not probabilities or independent confirmation",
+        verify=queue({"REDUCTION"}, "UNCERTAIN"),
+        deepen=queue({"REDUCTION"}, "REPORTED_OPEN"),
+        explore=queue({"EMPIRICAL"}),
+        audit=queue(
+            {
+                "ESCAPE",
+                "MODULAR_PROOF",
+                "WITNESS",
+                "IDENTITY",
+                "INVARIANT",
+                "ASSISTED_REVIEW",
+            }
+        ),
+        scope="Documentary status is supplied, not independently certified. Surviving residue density measures coverage only.",
+    )
+
+
+if __name__ == "__main__":
+    import sys
+
+    with open(sys.argv[2], encoding="utf8") as f:
+        request = json.load(f)
+    print(
+        json.dumps(
+            {"rank": rank, "scan": scan, "follow": follow}[sys.argv[1]](request),
+            ensure_ascii=False,
+        )
     )

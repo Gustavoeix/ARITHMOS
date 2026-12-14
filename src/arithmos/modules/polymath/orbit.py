@@ -158,7 +158,8 @@ def investigate(doc, memory=None, *, theory_only=False):
     for row in steps:
         row.extend({} for _ in range(len(basis) - len(row)))
     close(nodes, basis, steps, start, a, b)
-    if theory_only:
+    from ...process import enabled
+    if theory_only or not enabled():
         return finish("PROVED_BY_INDUCTION")
     from ..theoretica.orbit import lean
 

@@ -1,5 +1,6 @@
 """Generate one universal Lean theorem, keeping the unsolved residues explicit."""
 
+from arithmos.process import formal_only
 import os
 import shutil
 import tempfile
@@ -17,6 +18,7 @@ def polynomial(p):
     return "(" + " + ".join(str(c) + "*k" * i for i, c in enumerate(p)) + ")"
 
 
+@formal_only
 def source(rows):
     summary = review(rows)
     if not rows:
@@ -92,6 +94,7 @@ def verify_cover(rows):
     )
 
 
+@formal_only
 def compile_twice(src, scope):
     lean = shutil.which(os.getenv("ARITHMOS_LEAN24", "lean"))
     if not lean:
@@ -117,6 +120,7 @@ def compile_twice(src, scope):
     }
 
 
+@formal_only
 def lifted_source(row):
     m, r = row["m"], row["r"]
     check(m, r, row["polys"])
@@ -132,6 +136,7 @@ def lifted_source(row):
 """
 
 
+@formal_only
 def batch_source(rows):
     if not 1 <= len(rows) <= 8:
         raise ValueError("batch size")

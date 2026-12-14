@@ -1,5 +1,6 @@
 """Check the obstruction, derive the telescoping proof, render only after audit."""
 
+from arithmos.process import formal_only
 from ..genesis.telescoping import columns, dot, expr, synthesize, families
 
 
@@ -95,6 +96,7 @@ def derive_sum(t):
     )
 
 
+@formal_only
 def source(t, cert):
     if not check(t, cert):
         raise ValueError("no proof")

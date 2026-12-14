@@ -12,7 +12,7 @@ license={file="LICENSE"}
 models=["llama-cpp-python==0.3.7"]
 symbolic=["sympy==1.13.3"]
 [project.scripts]
-arithmos="arithmos.cli:main"
+arithmos="arithmos.discovery:main"
 arithmos2="arithmos.discovery:main"
 [tool.setuptools.packages.find]
 where=["src"]
