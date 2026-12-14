@@ -15,6 +15,7 @@ def build(dest):
         for p in [SKILL / "SKILL.md", *sorted((SKILL / "references").glob("*.md"))]
     }
     files["scripts/hermes.py"] = (ROOT / "src/arithmos/hermes.py").read_bytes()
+    files["scripts/aion.py"] = (ROOT / "src/arithmos/aion.py").read_bytes()
     files["scripts/heuresis.py"] = (ROOT / "src/arithmos/heuresis.py").read_bytes()
     plugin = {
         "plugin.json": (ROOT / "plugin.json").read_bytes(),

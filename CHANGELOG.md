@@ -1,5 +1,6 @@
 # Changes
 ## 2.0.0 • Discovery infrastructure
+- Added AION checkpoint control, cooperative research steps, portable resume, native goal binding and an opt-in Responses adapter.
 - Unified both CLIs behind discovery and the final proof gate. Added frontier-sensitive APORIA, evidence-producing HEURESIS trials, selective ChatGPT protocols and assisted HERMES review.
 - Added obstruction-guided telescoping for weighted sums of first and second powers along inhomogeneous second-order recurrences, with delayed Lean certification.
 - Added selective strategy routing, portable HERMES deltas, evidence triage, gated formalization and offline paired scoring. Legacy CLI operations require `arithmos --legacy`. See ARITHMOS-2.md.

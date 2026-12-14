@@ -406,6 +406,10 @@ def read(path):
 def main():
     import sys
 
+    if sys.argv[1:2] == ["aion"]:
+        from .aion import main as persistence
+
+        return persistence(sys.argv[2:])
     if sys.argv[1:] == ["doctor"]:
         from .diagnostics import inspect
 

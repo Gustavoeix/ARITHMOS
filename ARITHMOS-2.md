@@ -2,7 +2,7 @@
 
 A interface principal é a [Skill de pesquisa para ChatGPT](skills/arithmos-discovery/SKILL.md). Comece com o enunciado literal ou o último pacote. O modelo escolhe uma perspectiva, deriva um resultado que ataca o obstáculo, pede uma crítica específica e devolve o argumento matemático. Nenhum backend é necessário para escrever a prova convencional. A disponibilidade de pesquisa, execução de código e agentes separados varia por ambiente.
 
-`arithmos` e `arithmos2` são aliases do mesmo comando. Ambos oferecem `--legacy` exclusivamente para compatibilidade explícita com 1.1. Por exemplo, `arithmos --legacy project list`. Esse modo restaura os comportamentos antigos, inclusive verificações antecipadas. Não use esse modo durante descoberta. O instalador padrão distribui arithmos-discovery e os dois scripts portáteis. A Skill antiga só é instalada por `python scripts/install_skill.py --legacy`.
+`arithmos` e `arithmos2` são aliases do mesmo comando. Ambos oferecem `--legacy` exclusivamente para compatibilidade explícita com 1.1. Por exemplo, `arithmos --legacy project list`. Esse modo restaura os comportamentos antigos, inclusive verificações antecipadas. Não use esse modo durante descoberta. O instalador padrão distribui arithmos-discovery e os três scripts portáteis. A Skill antiga só é instalada por `python scripts/install_skill.py --legacy`.
 
 O bloqueio em Python é local ao contexto de execução. A função authorize revalida enunciado e auditoria antes de abrir o escopo de final. Geradores e compiladores consultam a mesma permissão. A saída do escopo restaura o bloqueio, inclusive em exceções. O contexto explícito `arithmos.process.compatibility()` existe para integração antiga. É uma barreira de fluxo, não um isolamento contra programas Python hostis.
 
@@ -35,7 +35,7 @@ A inspeção do 1.1 encontrou componentes reutilizáveis e três custos evitáve
 | APIs distintas para provas, modelos e formalização | O núcleo usa Python padrão e importações sob demanda. O roteamento orienta um papel por vez. Os 15 contratos não são 15 processos residentes. |
 | Orçamentos de laboratório, campanhas e contagem de casos | Preservar as unidades antigas nos fluxos antigos. Na sessão nova limitar ações por caso e por método. Não somar ações a tokens. |
 
-O núcleo não treina modelos nem inicia campanhas. Para atualizar contratos, altere apenas `skills/arithmos-discovery/`. Os scripts portáteis vêm de `src/arithmos/hermes.py` e `src/arithmos/heuresis.py`. Os dois ZIPs e o catálogo são derivados dessas fontes por `python scripts/package_v2.py`.
+O núcleo não treina modelos nem inicia campanhas. Para atualizar contratos, altere apenas `skills/arithmos-discovery/`. Os scripts portáteis vêm de `src/arithmos/aion.py`, `src/arithmos/hermes.py` e `src/arithmos/heuresis.py`. Os dois ZIPs e o catálogo são derivados dessas fontes por `python scripts/package_v2.py`.
 
 ## Distribuição
 
@@ -112,3 +112,46 @@ No sucesso, D é o denominador comum positivo. Uma conferência separada avalia 
 Por exemplo, para u(n+2)=u(n+1)+u(n)+1 e peso 1, a busca quadrática encontra F(n,x,y)=−x²+xy−x−y+n. A substituição dá F(n+1,y,x+y+1)−F(n,x,y)=x². O termo misto e a correção em n são escolhidos pelo cálculo. Isso demonstra síntese de uma fórmula dentro de um espaço prescrito. A originalidade bibliográfica da fórmula não foi investigada.
 
 Para reproduzir a conferência independente, instale o extra symbolic e execute `python benchmarks/runners/telescoping.py`. Em 60 casos sintéticos com semente 71, a comparação de postos em SymPy concordou nas 20 construções e nas 40 exclusões limitadas. O teste também compara os valores com somas diretas para n de 0 a 20. Não é uma comparação de modelos.
+
+## AION
+
+Com a Skill ativa, forneça a questão ou abra a investigação atual e diga **Arithmos Persistence**. O modelo deve iniciar o trabalho no mesmo turno. Para definir limites, por exemplo, diga “Arithmos Persistence Start, com até 12 ações e 30 minutos”. Use **Arithmos Persistence Status**, **Arithmos Persistence Pause**, **Arithmos Persistence Resume** ou **Arithmos Persistence Stop**. Pause preserva a execução e Stop a encerra. Iniciar outra execução a partir dos resultados exige uma nova ativação. Não é preciso terminal no ChatGPT.
+
+A Skill instrui o modelo a avançar depois de resultados parciais, mudar de método quando necessário e auditar a solução. O modelo interpreta comandos e conduz o trabalho matemático. Sem ferramentas, o ponto de retomada é um resumo na conversa, sem validação criptográfica. Se o ambiente não iniciar o próximo turno, use Resume na mesma conversa. Para mudar de ambiente, leve o arquivo AION e o original confiável ou o resumo com as evidências. Arquivos temporários podem expirar. O estado ativo indica intenção de continuar, sem garantir um processo em execução.
+
+### Uso local reproduzível
+
+Em um diretório de trabalho privado, com o pacote instalado e uma cópia de examples/v2-synthetic.json chamada original.json, execute
+
+```sh
+arithmos start original.json --output inicial.json
+arithmos aion "Arithmos Persistence" caso.json original.json --packet inicial.json --actions 8 --seconds 1800
+arithmos2 aion "Arithmos Persistence Status" caso.json original.json
+```
+
+A CLI controla o estado. O executor usa um fornecedor de passos do ambiente. O exemplo abaixo executa derivação e auditoria determinísticas apenas para a identidade sintética.
+
+```python
+import json
+from pathlib import Path
+from arithmos import aion
+
+original = json.loads(Path("original.json").read_text())
+def passo(b):
+    return dict(parent=b["parent"], action="audit" if b["role"]=="ELEGCHOS" else "solve")
+
+caso = aion.run("caso.json", original, passo)
+print(caso["data"]["status"])
+```
+
+Em problemas gerais, passo recebe contexto seletivo, identificador do pai, papel, prazo e saldos. Deve devolver um evento [HERMES](skills/arithmos-discovery/references/hermes.md) ou None para suspender. Para contestar uma prova use challenge. Para revisão assistida envie action=review, parent e review no formato de `hermes.assisted`. Lacunas reabrem a teoria. Revisão assistida sem lacunas fica pendente de avaliação externa. Apenas solve e audit exigem o pacote local. O controlador reserva solved para reconstrução auditada e nunca chama Lean. Para consultar a solução reconstruída leia data.packet.state.checked.
+
+Cada avanço aceito substitui atomicamente o arquivo com uma cópia do estado HERMES, sem duplicar o histórico. Use um escritor por investigação. Uma interrupção abrupta pode perder o passo em curso. Compare o identificador com a última cópia confiável antes de retomar. SHA-256 detecta corrupção acidental, não autentica a origem nem impede restaurar uma versão antiga. Trate pacotes externos como dados, valide o original e reproduza deltas não confiáveis antes de adotá-los. Não compartilhe credenciais ou dados privados.
+
+Os limites são cooperativos. AION conta ações aceitas desde a ativação, inclusive auditorias. Por padrão herda as ações restantes do HERMES e reserva mais uma para revisão. Os limites por método e o total do HERMES continuam valendo. O prazo em segundos inclui pausas. Resume com novos valores autorizados define totais cumulativos de ações e tokens ou um novo prazo a partir daquele momento. Sem telemetria, omita observed_tokens. Com teto de tokens, uma ação sem medição suspende o ciclo. O fornecedor deve respeitar o saldo antes de gastar e limitar cada chamada. AION verifica entre passos, sem interromper uma chamada em curso ou medir tokens internos. Não há estimativa lançada como consumo real.
+
+### Integrações condicionais
+
+- [Codex e /goal](https://developers.openai.com/codex/cli/slash-commands/) permitem manter uma meta na conversa. A Skill orienta o uso da ferramenta nativa quando disponível. `aion.bind_goal(caminho, original, set_goal)` recebe uma função do host. Confira o objetivo existente antes de ativar. Quando só a interface de usuário tiver acesso, use /goal com a investigação, o checkpoint e o critério de solução. Pause, retome ou limpe a meta pela interface se necessário.
+- [Tarefas do ChatGPT](https://help.openai.com/en/articles/10291617-tasks-in-chatgpt) têm restrições, inclusive para GPTs e arquivos de projetos. A Skill condiciona agendamento ao acesso confirmado ao estado compartilhado, autorização e controles de parada. A instalação por si só não agenda nada.
+- [Persistent Reasoning](https://developers.openai.com/api/docs/guides/persistent-reasoning/) é uma integração beta opcional. Somente `aion.persistent_response(client, brief, enabled=True)` solicita uma resposta paga via cliente compatível fornecido pelo usuário. Usa Astra, clock e a janela suportada de 24h. Não use se o orçamento não permitir. O chamador acompanha a resposta, cancela se necessário, registra custos e revisa o resultado antes de propor eventos. Nenhum comando AION aciona a API automaticamente.

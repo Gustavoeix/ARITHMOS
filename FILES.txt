@@ -272,6 +272,7 @@ skills/arithmos/references/index.md
 skills/arithmos/references/laboratory.md
 skills/arithmos/scripts/run.sh
 src/arithmos/__init__.py
+src/arithmos/aion.py
 src/arithmos/artifacts.py
 src/arithmos/bench.py
 src/arithmos/branches.py
@@ -367,6 +368,7 @@ src/arithmos/trials.py
 src/arithmos/verification/__init__.py
 src/arithmos/verify.py
 tests/integration/__init__.py
+tests/integration/test_aion.py
 tests/integration/test_discovery_v2.py
 tests/integration/test_expedition.py
 tests/integration/test_extension.py

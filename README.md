@@ -1,4 +1,6 @@
 # ARITHMOS 2.0
+[AION • Arithmos Persistence](ARITHMOS-2.md#aion)
+
 [Descoberta de fórmulas para recorrências](ARITHMOS-2.md#theoria-e-genesis--construções-orientadas-por-obstruções) · [Plugin e Skill em ZIP](dist/)
 
 
