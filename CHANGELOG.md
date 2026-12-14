@@ -1,5 +1,6 @@
 # Changes
 ## 2.0.0 • Discovery infrastructure
+- Added obstruction-guided telescoping for weighted sums of first and second powers along inhomogeneous second-order recurrences, with delayed Lean certification.
 - Added selective strategy routing, portable HERMES deltas, evidence triage, gated formalization and offline paired scoring. Legacy operations remain under arithmos. See ARITHMOS-2.md.
 
 ## Unreleased

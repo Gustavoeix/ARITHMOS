@@ -1,6 +1,6 @@
 # ARITHMOS 2.0 • Implementation status
 
-The first discovery release is documented in [ARITHMOS-2.md](ARITHMOS-2.md). The installed package passed 139 tests with Lean 4.12 and 4.24 plus Mathlib Ring.Basic. A local isolated Codex home accepted the plugin from the generated marketplace. The standalone script replayed HERMES deltas without third-party dependencies. ChatGPT installation, real native agent calls, live source quality and model superiority are untested. The [evaluation protocol](benchmarks/protocols/discovery-2.md) scores reviewed records without invoking models. External literature review and mathematical judgment on arbitrary prose remain necessary.
+The first discovery release is documented in [ARITHMOS-2.md](ARITHMOS-2.md). The installed package passed 145 tests with Lean 4.12 and 4.24 plus Mathlib Ring.Basic. A local isolated Codex home accepted the plugin from the generated marketplace. The standalone script replayed HERMES deltas without third-party dependencies. ChatGPT installation, real native agent calls, live source quality and model superiority are untested. The [evaluation protocol](benchmarks/protocols/discovery-2.md) scores reviewed records without invoking models. External literature review and mathematical judgment on arbitrary prose remain necessary.
 
 # ARITHMOS 1.1 • Previous release
 ## Polynomial orbit investigations

@@ -36,6 +36,7 @@ benchmarks/runners/orbits.py
 benchmarks/runners/recall.py
 benchmarks/runners/residues.py
 benchmarks/runners/run.py
+benchmarks/runners/telescoping.py
 benchmarks/runners/v2.py
 configs/balanced.toml
 configs/default.toml
@@ -43,6 +44,9 @@ configs/high.toml
 configs/low.toml
 configs/maximum.toml
 configs/ultra-low.toml
+dist/arithmos-2.0-marketplace.zip
+dist/arithmos-2.0-plugin.zip
+dist/arithmos-2.0-skill.zip
 docs/architecture/README.md
 docs/development/README.md
 docs/installation/README.md
@@ -197,6 +201,7 @@ examples/sum.json
 examples/telescope.json
 examples/trees.json
 examples/triangle.json
+examples/v2-recurrence.json
 examples/v2-synthetic.json
 install_skill.py
 lean-toolchain
@@ -317,6 +322,7 @@ src/arithmos/modules/evolutio/__init__.py
 src/arithmos/modules/genesis/__init__.py
 src/arithmos/modules/genesis/composition.py
 src/arithmos/modules/genesis/orbit.py
+src/arithmos/modules/genesis/telescoping.py
 src/arithmos/modules/heuristica/__init__.py
 src/arithmos/modules/logos/__init__.py
 src/arithmos/modules/metis/__init__.py
@@ -340,6 +346,7 @@ src/arithmos/modules/polymath/orbit.py
 src/arithmos/modules/synthesis/__init__.py
 src/arithmos/modules/theoretica/__init__.py
 src/arithmos/modules/theoretica/orbit.py
+src/arithmos/modules/theoretica/telescoping.py
 src/arithmos/orchestration/__init__.py
 src/arithmos/periodic.py
 src/arithmos/persistence/__init__.py
@@ -372,6 +379,7 @@ tests/mathematical/test_exact.py
 tests/mathematical/test_linear.py
 tests/mathematical/test_orbit.py
 tests/mathematical/test_periodic.py
+tests/mathematical/test_telescoping.py
 tests/regression/__init__.py
 tests/regression/test_layout.py
 tests/security/__init__.py

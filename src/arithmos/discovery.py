@@ -147,6 +147,11 @@ def check_orbit_witness(task, w):
 
 
 def derive(task):
+    if task["kind"] == "recurrence_sum":
+        from .modules.genesis.telescoping import SumTask
+        from .modules.theoretica.telescoping import derive_sum
+
+        return derive_sum(SumTask.model_validate(task))
     if task["kind"] == "identity":
         from .identities import Identity, identity_search
 
@@ -235,7 +240,9 @@ def solve(packet):
         s["phase"] == "THEORY" and set(s["frontier"]) == {"target"} and not s["facts"],
         "open subordinate obligations or review",
     )
-    method = "algebra" if task["kind"] == "identity" else "invariant"
+    method = (
+        "algebra" if task["kind"] in ("identity", "recurrence_sum") else "invariant"
+    )
     require(s.get("required_method", method) == method, "wrong strategy")
     charge(s, method, digest(["derive", task]))
     result = derive(task)
@@ -250,6 +257,11 @@ def solve(packet):
             ),
         )
         failed = unpack(retry)
+        if "certificate" in result:
+            failed["frontier"]["target"]["obstruction"] = result["certificate"][
+                "trace"
+            ][-1]["obstruction"]
+            failed["frontier"]["target"]["excluded_degree"] = task.get("degree", 5)
         failed["seen"].append(digest(["derive", task]))
         return seal(failed)
     s.update(phase="CANDIDATE", candidate=result, parent=packet["sha256"])
@@ -280,6 +292,15 @@ def audit(packet, anchor):
         require(t.text() == anchor["original"], "statement mismatch")
         _, status, w, cert = identity_search(t, 0, t.size())
         expected = "counterexample" if w else "proof"
+    elif task["kind"] == "recurrence_sum":
+        from .modules.genesis.telescoping import SumTask
+        from .modules.theoretica.telescoping import check
+
+        t = SumTask.model_validate(task)
+        require(t.text() == anchor["original"], "statement mismatch")
+        if "certificate" in s["candidate"]:
+            require(check(t, s["candidate"]["certificate"]), "invalid construction")
+        expected = "proof"
     else:
         require(
             task["kind"] == "orbit"
@@ -331,6 +352,11 @@ def final(packet, anchor, mathlib=True):
         source = formal_identity(
             Identity.model_validate(task), s["checked"].get("witness"), True
         )
+    elif task["kind"] == "recurrence_sum":
+        from .modules.genesis.telescoping import SumTask
+        from .modules.theoretica.telescoping import source as sum_source
+
+        source = sum_source(SumTask.model_validate(task), s["checked"]["certificate"])
     else:
         from .modules.polymath.orbit import investigate
 

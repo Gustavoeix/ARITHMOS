@@ -1,4 +1,6 @@
 # ARITHMOS 2.0
+[Descoberta de fórmulas para recorrências](ARITHMOS-2.md#theoria-e-genesis--construções-orientadas-por-obstruções) · [Plugin e Skill em ZIP](dist/)
+
 
 [Guia do núcleo de descoberta, instalação, Skills e HERMES](ARITHMOS-2.md) · [Triagem de oportunidades e avaliação](benchmarks/protocols/discovery-2.md)
 

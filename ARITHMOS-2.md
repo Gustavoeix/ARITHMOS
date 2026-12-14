@@ -1,6 +1,6 @@
 # ARITHMOS 2.0 • Primeira entrega de infraestrutura
 
-O comando `arithmos2` inicia uma investigação pela pergunta matemática. O comando `arithmos` continua disponível para fluxos da versão 1.1, inclusive os que formalizam cedo. Não o use como orquestrador do fluxo novo. A base preservada é o commit `4e0c161`. Nenhum envio ao GitHub faz parte desta entrega.
+O comando `arithmos2` inicia uma investigação pela pergunta matemática. O comando `arithmos` continua disponível para fluxos da versão 1.1, inclusive os que formalizam cedo. Não o use como orquestrador do fluxo novo. A base preservada é o commit `4e0c161`. A versão 2.0 fica na branch dedicada arithmos-2.0.
 
 ## Instalação e primeiro teste
 
@@ -53,7 +53,7 @@ Documentação oficial consultada em [Package your plugin](https://developers.op
 1. Guarde localmente o JSON original e o envelope produzido por start. Use `original`, `obstacle` e `sufficient` para o enunciado literal, a dificuldade e um resultado que bastaria. Use as listas `references` e `assumptions` para fontes identificáveis e hipóteses. Para teoria em texto livre omita task. Atribua uma nova origem a qualquer correção de enunciado.
 2. Envie o envelope à Skill. Peça que leia a fronteira, selecione o papel pertinente e devolva um delta HERMES com a demonstração convencional, dependências ou uma objeção específica. Não entregue dados privados desnecessários. Um retorno sem Python pode conter apenas um evento. O parent é o sha256 exato do envelope recebido.
 3. Reaplique o delta sobre sua cópia confiável. O comando accept só incorpora eventos válidos. Nunca substitua a origem por um relatório que voltou do outro ambiente. SHA-256 detecta alterações sem autenticar o remetente.
-4. Revise o argumento. Um evento challenge com parent e argument reabre um candidato contestado. A auditoria automática suporta os dois tipos abaixo e reconstrói uma solução independente. Ela não certifica uma narrativa recebida que apenas acerte a conclusão. Outros textos permanecem provisórios para revisão matemática manual.
+4. Revise o argumento. Um evento challenge com parent e argument reabre um candidato contestado. A auditoria automática suporta os tipos documentados abaixo e reconstrói uma solução independente. Ela não certifica uma narrativa recebida que apenas acerte a conclusão. Outros textos permanecem provisórios para revisão matemática manual.
 
 ```sh
 arithmos2 accept origem.json --events retorno.json --output retomada.json
@@ -71,3 +71,19 @@ O [contrato HERMES](skills/arithmos-discovery/references/hermes.md) contém o fo
 - Hipóteses adicionais fora do esquema bloqueiam a promoção automática. Não há tradução geral de linguagem natural para Lean. A condição de novidade exige revisão da literatura.
 - Consulte `route --query` com opportunity, source, reduction, construction, argument, experiment, join, transfer, recall, budget, compare ou plan. Fases de revisão têm prioridade. O protocolo selecionado consta em references/ dentro da Skill. Os papéis são instruções operacionais para o modelo ativo. A busca simbólica local executa algoritmos especializados sem modelo.
 - context seleciona fatos por termos relevantes e recência, com o fecho de dependências. Nunca corta o enunciado. O padrão é 3500 caracteres. A estimativa por quatro caracteres é grosseira. measured_tokens agrega somente contagens fornecidas explicitamente em observed_tokens. unobserved_actions marca lacunas. Esses valores dependem do emissor. Limites de ações não controlam tokens internos, hardware ou custos externos. Nova ramificação de um checkpoint cria outro orçamento local, sem contador global.
+
+## THEORIA e GENESIS • Construções orientadas por obstruções
+
+O tipo `recurrence_sum` pede uma fórmula de extremos para uma soma ponderada. Use `examples/v2-recurrence.json` no lugar do exemplo inicial em todos os comandos. Os campos a, b, c e weight representam coeficientes inteiros em potências crescentes de n, até grau cinco. O campo power vale 1 ou 2. O campo degree limita os graus dos coeficientes auxiliares entre 0 e 8. Use `SumTask.model_validate(task).text()` de `arithmos.modules.genesis.telescoping` para fixar o enunciado antes da investigação.
+
+Escreva x=u(n), y=u(n+1) e z=a(n)y+b(n)x+c(n). Para somar w(n)xᵖ o THEORIA procura reduzir a meta à identidade local
+
+    F(n+1,y,z) − F(n,x,y) = D w(n) xᵖ.
+
+O GENESIS começa sem termos. Constrói a matriz das diferenças de monômios em n, x e y. Para p=1 usa x,y,1. Para p=2 acrescenta x²,xy,y². Quando uma combinação falha, a eliminação racional fornece uma linha que anula todas as colunas escolhidas e detecta o alvo. O próximo termo precisa afetar essa linha. O campo trace guarda a obstrução e a escolha. Se nenhuma coluna disponível a afeta, a linha exclui a família limitada. A fronteira permanece aberta. Uma relação válida apenas nos estados alcançáveis ainda pode existir.
+
+No sucesso, D é o denominador comum positivo. Uma conferência separada avalia a identidade nos pontos inteiros não negativos x+y ≤ p e nas abscissas 0 até o limite de grau do resíduo em n. Os pontos triangulares determinam um polinômio de grau total até p nas duas variáveis de estado. A soma das diferenças cancela todos os termos internos. A formalização final prova a igualdade multiplicada por D para quaisquer dois valores iniciais inteiros, inclusive no índice zero.
+
+Por exemplo, para u(n+2)=u(n+1)+u(n)+1 e peso 1, a busca quadrática encontra F(n,x,y)=−x²+xy−x−y+n. A substituição dá F(n+1,y,x+y+1)−F(n,x,y)=x². O termo misto e a correção em n são escolhidos pelo cálculo. Isso demonstra síntese de uma fórmula dentro de um espaço prescrito. A originalidade bibliográfica da fórmula não foi investigada.
+
+Para reproduzir a conferência independente, instale o extra symbolic e execute `python benchmarks/runners/telescoping.py`. Em 60 casos sintéticos com semente 71, a comparação de postos em SymPy concordou nas 20 construções e nas 40 exclusões limitadas. O teste também compara os valores com somas diretas para n de 0 a 20. Não é uma comparação de modelos.
