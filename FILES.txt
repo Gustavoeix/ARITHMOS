@@ -4,6 +4,7 @@
 .gitignore
 AGENTS.md
 ARCHITECTURE_DECISIONS.md
+ARITHMOS-2.md
 CHANGELOG.md
 CHANGES.txt
 CITATION.cff
@@ -22,6 +23,7 @@ README.md
 SECURITY.md
 benchmarks/problems/modular.json
 benchmarks/protocols/README.md
+benchmarks/protocols/discovery-2.md
 benchmarks/protocols/reserved.json
 benchmarks/reports/adaptive.json
 benchmarks/reports/baseline.json
@@ -34,6 +36,7 @@ benchmarks/runners/orbits.py
 benchmarks/runners/recall.py
 benchmarks/runners/residues.py
 benchmarks/runners/run.py
+benchmarks/runners/v2.py
 configs/balanced.toml
 configs/default.toml
 configs/high.toml
@@ -194,6 +197,7 @@ examples/sum.json
 examples/telescope.json
 examples/trees.json
 examples/triangle.json
+examples/v2-synthetic.json
 install_skill.py
 lean-toolchain
 lean/Arithmos.lean
@@ -203,6 +207,7 @@ lean/Arithmos/UnitFractions.lean
 lean/lake-manifest.json
 lean/lakefile.toml
 lean/lean-toolchain
+plugin.json
 pyproject.toml
 requirements.lock
 research/.gitignore
@@ -215,6 +220,23 @@ scripts/doctor.py
 scripts/install.ps1
 scripts/install.sh
 scripts/install_skill.py
+scripts/package_v2.py
+skills/arithmos-discovery/SKILL.md
+skills/arithmos-discovery/references/analysis.md
+skills/arithmos-discovery/references/aporia.md
+skills/arithmos-discovery/references/axioma.md
+skills/arithmos-discovery/references/computatio.md
+skills/arithmos-discovery/references/elegchos.md
+skills/arithmos-discovery/references/episteme.md
+skills/arithmos-discovery/references/genesis.md
+skills/arithmos-discovery/references/hermes.md
+skills/arithmos-discovery/references/heuresis.md
+skills/arithmos-discovery/references/mnemosyne.md
+skills/arithmos-discovery/references/oikonomia.md
+skills/arithmos-discovery/references/polymath.md
+skills/arithmos-discovery/references/strategos.md
+skills/arithmos-discovery/references/synthesis.md
+skills/arithmos-discovery/references/theoria.md
 skills/arithmos/SKILL.md
 skills/arithmos/agents/openai.yaml
 skills/arithmos/assets/statement.json
@@ -261,11 +283,14 @@ src/arithmos/core/maximum.toml
 src/arithmos/core/ultra-low.toml
 src/arithmos/dashboard/__init__.py
 src/arithmos/diagnostics.py
+src/arithmos/discovery.py
 src/arithmos/domains.py
 src/arithmos/evolution.py
 src/arithmos/exact.py
 src/arithmos/formalization/__init__.py
 src/arithmos/generalize.py
+src/arithmos/hermes.py
+src/arithmos/heuresis.py
 src/arithmos/holdout.py
 src/arithmos/identities.py
 src/arithmos/integrations/__init__.py
@@ -335,6 +360,7 @@ src/arithmos/trials.py
 src/arithmos/verification/__init__.py
 src/arithmos/verify.py
 tests/integration/__init__.py
+tests/integration/test_discovery_v2.py
 tests/integration/test_expedition.py
 tests/integration/test_extension.py
 tests/integration/test_index.py

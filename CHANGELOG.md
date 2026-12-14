@@ -1,4 +1,7 @@
 # Changes
+## 2.0.0 • Discovery infrastructure
+- Added selective strategy routing, portable HERMES deltas, evidence triage, gated formalization and offline paired scoring. Legacy operations remain under arithmos. See ARITHMOS-2.md.
+
 ## Unreleased
 - Added replayable proof graphs for integer polynomial orbits, invariant loci, recursive lemma discovery, strategy transfer and Lean proof generation.
 - Added four audited exact task types, polynomial proposal and critique rounds, and a separate three-way holdout runner.

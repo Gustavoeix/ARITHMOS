@@ -528,7 +528,7 @@ def execute(a):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="ARITHMOS 1.1 • local research",
+        description="ARITHMOS 2.0 • compatibility CLI (1.1)",
         epilog=" | ".join(k + " " + v for k, v in FAMILIES.items()),
     )
     parser.add_argument("--db", default=os.getenv("ARITHMOS_DB", "arithmos.sqlite"))

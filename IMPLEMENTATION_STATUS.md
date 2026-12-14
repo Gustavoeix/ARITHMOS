@@ -1,4 +1,8 @@
-# ARITHMOS 1.1 • Autonomous research extension
+# ARITHMOS 2.0 • Implementation status
+
+The first discovery release is documented in [ARITHMOS-2.md](ARITHMOS-2.md). The installed package passed 139 tests with Lean 4.12 and 4.24 plus Mathlib Ring.Basic. A local isolated Codex home accepted the plugin from the generated marketplace. The standalone script replayed HERMES deltas without third-party dependencies. ChatGPT installation, real native agent calls, live source quality and model superiority are untested. The [evaluation protocol](benchmarks/protocols/discovery-2.md) scores reviewed records without invoking models. External literature review and mathematical judgment on arbitrary prose remain necessary.
+
+# ARITHMOS 1.1 • Previous release
 ## Polynomial orbit investigations
 See [the research graph guide](INVESTIGACAO.md). The installed package passed 126 tests including kernel checks of five generated inductions. The nine orbit tests also passed with Mathlib v4.24.0 (f897ebcf72cd16f89ab4577d0c826cd14afaafc7), checking all five examples with both grind and ring1. The [affine regression run](benchmarks/reports/orbits.json) covers 400 generated cases and tests up to 100 states per resolved case. The method is bounded and incomplete.
 

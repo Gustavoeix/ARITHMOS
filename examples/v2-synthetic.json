@@ -1,0 +1,1 @@
+{"original":"For all integer inputs, (x+3)*(x-3) = x**2-9","task":{"kind":"identity","left":"(x+3)*(x-3)","right":"x**2-9"},"obstacle":"Cancel mixed terms without sampling.","sufficient":"A common integer polynomial normal form.","assumptions":[],"references":[]}

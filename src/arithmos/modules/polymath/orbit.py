@@ -6,7 +6,9 @@ from ..genesis.orbit import Orbit, add, discover, divide, pullback, transport, f
 from ..theoretica.orbit import audit, close, locus_theorems
 
 
-def investigate(doc, memory=None):
+def investigate(doc, memory=None, *, theory_only=False):
+    if theory_only and memory is not None:
+        raise ValueError("use compact strategy memory in theory mode")
     task = Orbit.model_validate(doc)
     t = task.transition
     a, b = poly(t.first), poly(t.second)
@@ -156,6 +158,8 @@ def investigate(doc, memory=None):
     for row in steps:
         row.extend({} for _ in range(len(basis) - len(row)))
     close(nodes, basis, steps, start, a, b)
+    if theory_only:
+        return finish("PROVED_BY_INDUCTION")
     from ..theoretica.orbit import lean
 
     return finish("PROVED_BY_INDUCTION", lean(basis, steps, start, a, b))

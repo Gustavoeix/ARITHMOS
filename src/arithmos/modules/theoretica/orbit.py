@@ -57,7 +57,7 @@ def close(nodes, basis, steps, initial, a, b):
         )
 
 
-def lean(basis, steps, start, a, b):
+def lean(basis, steps, start, a, b, *, witness_index=None):
     body = [
         "set_option linter.unusedVariables false",
         "set_option linter.unusedSimpArgs false",
@@ -69,6 +69,20 @@ def lean(basis, steps, start, a, b):
     ]
     for i, p in enumerate(basis):
         body.append(f"def g{i} (x y : Int) : Int := {display(p)}")
+    if witness_index is not None:
+        if type(witness_index) != int or not 0 <= witness_index <= 12:
+            raise ValueError("invalid orbit index")
+        body.extend(
+            [
+                "theorem witness : ¬ (∀ n : Nat, g0 (orbit n).1 (orbit n).2 = 0) := by",
+                "  intro h",
+                f"  have bad := h {witness_index}",
+                "  revert bad",
+                "  decide",
+                "#print axioms witness",
+            ]
+        )
+        return "\n".join(body) + "\n"
     predicates = [f"g{i} x y = 0" for i in range(len(basis))]
     body.append("def holds (x y : Int) : Prop := " + " ∧ ".join(predicates))
     body.append(
@@ -118,7 +132,7 @@ def lean(basis, steps, start, a, b):
 
 def mathlib(source):
     return "import Mathlib.Tactic.Ring.Basic\n" + source.replace(
-        "    grind\n", "    ring1\n"
+        "  grind\n", "  ring1\n"
     )
 
 
@@ -148,7 +162,10 @@ def certify(source, use_mathlib=False):
                 raise ValueError("expected Lean 4.24.0")
             Path(d, "Check.lean").write_text(source)
             result = execute(binary, ["Check.lean"], d, lean_path=search_path)
-            if result.stderr or result.stdout.strip() not in allowed_logs(None, True):
+            allowed = allowed_logs(None, True)
+            if "theorem witness " in source:
+                allowed = {log.replace("'result'", "'witness'") for log in allowed}
+            if result.stderr or result.stdout.strip() not in allowed:
                 raise ValueError("unexpected compiler logs or axioms")
             logs.append(result.stdout.strip())
     return dict(

@@ -1,4 +1,10 @@
-# ARITHMOS 1.1
+# ARITHMOS 2.0
+
+[Guia do núcleo de descoberta, instalação, Skills e HERMES](ARITHMOS-2.md) · [Triagem de oportunidades e avaliação](benchmarks/protocols/discovery-2.md)
+
+Use `arithmos2` para descoberta com formalização tardia. A interface `arithmos` preserva as operações anteriores.
+
+## Recursos compatíveis do 1.1
 [Busca de invariantes e lemas por indução simultânea](INVESTIGACAO.md)
 
 [Cálculo exato, diálogo POLYMATH e avaliação reservada](MATEMATICA.md)

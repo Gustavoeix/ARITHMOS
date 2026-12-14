@@ -3,7 +3,7 @@ requires=["setuptools>=68"]
 build-backend="setuptools.build_meta"
 [project]
 name="arithmos"
-version="1.1.0"
+version="2.0.0"
 requires-python=">=3.11"
 dependencies=["pydantic==2.13.4"]
 description="Offline research ledger and exact modular discovery tools"
@@ -13,6 +13,7 @@ models=["llama-cpp-python==0.3.7"]
 symbolic=["sympy==1.13.3"]
 [project.scripts]
 arithmos="arithmos.cli:main"
+arithmos2="arithmos.discovery:main"
 [tool.setuptools.packages.find]
 where=["src"]
 namespaces=false
