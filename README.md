@@ -1,4 +1,6 @@
-# ARITHMOS 2.0
+# ARITHMOS 3.0
+[Guia 3.0 • rotas, busca e auditoria](ARITHMOS-3.md) · [Skill portátil](dist/arithmos-3.0-skill.zip) · [Plugin](dist/arithmos-3.0-plugin.zip)
+
 [AION • Arithmos Persistence](ARITHMOS-2.md#aion)
 
 [Descoberta de fórmulas para recorrências](ARITHMOS-2.md#theoria-e-genesis--construções-orientadas-por-obstruções) · [Plugin e Skill em ZIP](dist/)
@@ -8,7 +10,7 @@
 
 Comece pela [Skill de investigação no ChatGPT](skills/arithmos-discovery/SKILL.md). A investigação convencional usa o modelo ativo, inclusive para perguntas sem representação computacional. Consulte o [guia de transferência e revisão](ARITHMOS-2.md).
 
-As interfaces `arithmos` e `arithmos2` usam a mesma metodologia. Para instalar a Skill local rode `python scripts/install_skill.py`. Os comandos e documentos históricos do 1.1 abaixo exigem a opção explícita `--legacy` antes do comando, inclusive nos exemplos que ainda exibem a sintaxe antiga.
+As interfaces `arithmos`, `arithmos2` e `arithmos3` usam a mesma metodologia. Para instalar a Skill local rode `python scripts/install_skill.py`. Os comandos e documentos históricos do 1.1 abaixo exigem a opção explícita `--legacy` antes do comando, inclusive nos exemplos que ainda exibem a sintaxe antiga.
 
 ## Recursos compatíveis do 1.1
 [Busca de invariantes e lemas por indução simultânea](INVESTIGACAO.md)

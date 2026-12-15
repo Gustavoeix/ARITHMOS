@@ -5,6 +5,7 @@
 AGENTS.md
 ARCHITECTURE_DECISIONS.md
 ARITHMOS-2.md
+ARITHMOS-3.md
 CHANGELOG.md
 CHANGES.txt
 CITATION.cff
@@ -47,6 +48,9 @@ configs/ultra-low.toml
 dist/arithmos-2.0-marketplace.zip
 dist/arithmos-2.0-plugin.zip
 dist/arithmos-2.0-skill.zip
+dist/arithmos-3.0-marketplace.zip
+dist/arithmos-3.0-plugin.zip
+dist/arithmos-3.0-skill.zip
 docs/architecture/README.md
 docs/development/README.md
 docs/installation/README.md
@@ -203,6 +207,7 @@ examples/trees.json
 examples/triangle.json
 examples/v2-recurrence.json
 examples/v2-synthetic.json
+examples/v3-positive.json
 install_skill.py
 lean-toolchain
 lean/Arithmos.lean
@@ -351,6 +356,7 @@ src/arithmos/modules/theoretica/telescoping.py
 src/arithmos/orchestration/__init__.py
 src/arithmos/periodic.py
 src/arithmos/persistence/__init__.py
+src/arithmos/positivity.py
 src/arithmos/process.py
 src/arithmos/proofs.py
 src/arithmos/providers.py
@@ -376,6 +382,7 @@ tests/integration/test_index.py
 tests/integration/test_memory.py
 tests/integration/test_refinement.py
 tests/integration/test_residues.py
+tests/integration/test_v3.py
 tests/mathematical/__init__.py
 tests/mathematical/test_discovery.py
 tests/mathematical/test_exact.py

@@ -1,4 +1,4 @@
-"""ARITHMOS 2.0. Local and offline by default. Import expensive tools on demand."""
+"""ARITHMOS 3.0. Local and offline by default. Import expensive tools on demand."""
 
 import argparse, json, re, subprocess
 from pathlib import Path
@@ -43,6 +43,12 @@ def route(packet, obstacle=None, native=None):
         "VERIFIED": "STOP",
     }.get(s["phase"])
     if not role:
+        if "graph" in s and not obstacle:
+            from .hermes import report
+
+            obstacle = (
+                "join" if report(packet)["next_role"] == "SYNTHESIS" else "argument"
+            )
         role = choices[obstacle or "argument"]
         if sum(s["spent"].values()) >= s["total"]:
             role = "OIKONOMIA"
@@ -151,6 +157,10 @@ def check_orbit_witness(task, w):
 
 
 def derive(task):
+    if task["kind"] == "positivity":
+        from .positivity import attack
+
+        return attack(task)
     if task["kind"] == "recurrence_sum":
         from .modules.genesis.telescoping import SumTask
         from .modules.theoretica.telescoping import derive_sum
@@ -240,12 +250,18 @@ def derive(task):
 def solve(packet):
     s = unpack(packet)
     task = s["problem"]["task"]
+    if task["kind"] == "positivity":
+        from .positivity import statement
+
+        require(statement(task) == s["problem"]["original"], "statement mismatch")
     require(
         s["phase"] == "THEORY" and set(s["frontier"]) == {"target"} and not s["facts"],
         "open subordinate obligations or review",
     )
     method = (
-        "algebra" if task["kind"] in ("identity", "recurrence_sum") else "invariant"
+        "algebra"
+        if task["kind"] in ("identity", "recurrence_sum", "positivity")
+        else "invariant"
     )
     require(s.get("required_method", method) == method, "wrong strategy")
     require(method not in s.get("retired", {}).get("target", []), "retired method")
@@ -291,7 +307,13 @@ def audit(packet, anchor):
         "free-text proof requires manual review; automatic promotion disabled",
     )
     task = anchor["task"]
-    if task["kind"] == "identity":
+    if task["kind"] == "positivity":
+        from .positivity import statement, check
+
+        require(statement(task) == anchor["original"], "statement mismatch")
+        require(check(task, s["candidate"]), "invalid positivity certificate")
+        expected = s["candidate"]["kind"]
+    elif task["kind"] == "identity":
         from .identities import Identity, identity_search
 
         t = Identity.model_validate(task)
@@ -324,7 +346,7 @@ def audit(packet, anchor):
     )
     if task["kind"] == "identity":
         require(result.get("witness") == w, "counterexample mismatch")
-    elif expected == "counterexample":
+    elif task["kind"] == "orbit" and expected == "counterexample":
         check_orbit_witness(task, result["witness"])
     s.update(
         phase="AUDITED",
@@ -347,6 +369,10 @@ def final(packet, anchor, mathlib=True):
     from .process import authorize
 
     with authorize(packet, anchor):
+        require(
+            anchor["task"]["kind"] != "positivity",
+            "positivity needs manual formalization",
+        )
         return _compile(unpack(packet), anchor, mathlib)
 
 
@@ -398,6 +424,39 @@ def _compile(s, anchor, mathlib):
     return seal(s)
 
 
+def status(packet, original=None):
+    from .hermes import report
+
+    out = report(packet)
+    if original:
+        require(digest(original) == packet["state"]["lock"], "wrong original")
+    if original and out["phase"] == "VERIFIED":
+        s = unpack(packet)
+        require(s.pop("receipt", None) and not s["frontier"], "missing receipt")
+        s.update(
+            phase="AUDITED",
+            frontier={
+                "target": dict(
+                    obstacle=original["obstacle"], sufficient=original["sufficient"]
+                )
+            },
+        )
+        packet = seal(s)
+    if original and out["phase"] in ("AUDITED", "VERIFIED"):
+        require(audit(packet, original) == packet, "invalid audit")
+        out.update(
+            percent=100,
+            remaining=0,
+            confidence="reconstructed",
+            formal="receipt reported, not replayed"
+            if out["phase"] == "VERIFIED"
+            else "pending",
+            next_role="STOP",
+            route=None,
+        )
+    return out
+
+
 def read(path):
     require(path and Path(path).stat().st_size <= 1048576, "expected file <= 1 MiB")
     return json.loads(Path(path).read_bytes())
@@ -426,7 +485,7 @@ def main():
     )
     p.add_argument(
         "action",
-        choices="start route accept context solve audit final rank scan follow review handoff".split(),
+        choices="start route accept context solve audit final rank scan follow review handoff status select consult".split(),
     )
     p.add_argument("file")
     p.add_argument("--original")
@@ -436,6 +495,7 @@ def main():
     p.add_argument("--total", type=int, default=24)
     p.add_argument("--per-method", type=int, default=6)
     p.add_argument("--output")
+    p.add_argument("--archive")
     p.add_argument("--lean-only", action="store_true")
     a = p.parse_args()
     try:
@@ -444,6 +504,33 @@ def main():
         doc = read(a.file)
         if a.action == "start":
             out = start(doc, a.total, a.per_method)
+        elif a.action == "status":
+            out = status(doc, read(a.original) if a.original else None)
+        elif a.action == "consult":
+            from .heuresis import consult
+
+            request = read(a.events)
+
+            def archive(key, rows):
+                from .artifacts import store
+
+                location = Path(a.archive) / (key + ".json")
+                if location.exists():
+                    require(digest(read(location)) == key, "archive conflict")
+                else:
+                    store(str(location), (encode(rows) + "\n").encode())
+
+            out = consult(
+                doc,
+                request["stage"],
+                request["query"],
+                request.get("reason"),
+                archive=archive if a.archive else None,
+            )
+        elif a.action == "select":
+            from .heuresis import select
+
+            out = select(doc, read(a.original) if a.original else None)
         elif a.action == "route":
             out = route(doc, a.query)
         elif a.action == "context":

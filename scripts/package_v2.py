@@ -16,6 +16,7 @@ def build(dest):
     }
     files["scripts/hermes.py"] = (ROOT / "src/arithmos/hermes.py").read_bytes()
     files["scripts/aion.py"] = (ROOT / "src/arithmos/aion.py").read_bytes()
+    files["scripts/positivity.py"] = (ROOT / "src/arithmos/positivity.py").read_bytes()
     files["scripts/heuresis.py"] = (ROOT / "src/arithmos/heuresis.py").read_bytes()
     plugin = {
         "plugin.json": (ROOT / "plugin.json").read_bytes(),
@@ -42,7 +43,7 @@ def build(dest):
         ("marketplace", marketplace),
         ("skill", {"arithmos-discovery/" + k: v for k, v in files.items()}),
     ]:
-        path = dest / f"arithmos-2.0-{name}.zip"
+        path = dest / f"arithmos-3.0-{name}.zip"
         with zipfile.ZipFile(path, "w") as z:
             for k, v in entries.items():
                 info = zipfile.ZipInfo(k)

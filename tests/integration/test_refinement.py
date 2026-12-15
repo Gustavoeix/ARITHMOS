@@ -233,7 +233,7 @@ class Refinement(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(__file__).resolve().parents[2]
             runpy.run_path(str(root / "scripts/package_v2.py"))["build"](d)
-            with zipfile.ZipFile(Path(d, "arithmos-2.0-plugin.zip")) as z:
+            with zipfile.ZipFile(Path(d, "arithmos-3.0-plugin.zip")) as z:
                 z.extractall(d)
             path = Path(d, "skills/arithmos-discovery/scripts")
             p = dict(a=1, b=-2, first=1, second=2, avoid=18)

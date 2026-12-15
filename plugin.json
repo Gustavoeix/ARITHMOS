@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "arithmos-discovery",
-  "version": "2.0.0",
-  "description": "AION persistent research, theory-first discovery, adversarial review and portable HERMES handoffs."
+  "version": "3.0.0",
+  "description": "Mathematical discovery with alternative proof routes, exact pilots, AION persistence and HERMES handoffs."
 }

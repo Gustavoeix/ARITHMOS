@@ -1,4 +1,7 @@
 # Changes
+## 3.0.0 • Discovery and convergence
+- Added alternative proof routes, weighted progress, selective literature checks, incremental replay and exact unit-interval positivity certificates. See ARITHMOS-3.md.
+
 ## 2.0.0 • Discovery infrastructure
 - Added AION checkpoint control, cooperative research steps, portable resume, native goal binding and an opt-in Responses adapter.
 - Unified both CLIs behind discovery and the final proof gate. Added frontier-sensitive APORIA, evidence-producing HEURESIS trials, selective ChatGPT protocols and assisted HERMES review.

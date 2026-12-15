@@ -96,7 +96,7 @@ def retrieve(db, source, url):
         "source cooldown",
     )
     with build_opener(FixedHost).open(
-        Request(url, headers={"User-Agent": "ARITHMOS/2.0 literature metadata"}),
+        Request(url, headers={"User-Agent": "ARITHMOS/3.0 literature metadata"}),
         timeout=8,
     ) as stream:
         data = stream.read(1000001)
@@ -442,6 +442,22 @@ def pilot(item, cache):
         )
         return modular_probe(params, cache)
     task = item.get("task")
+    if task and task["kind"] == "positivity":
+        if __package__:
+            from .positivity import statement, attack
+        else:
+            module = runpy.run_path(str(Path(__file__).with_name("positivity.py")))
+            statement, attack = module["statement"], module["attack"]
+        require(statement(task) == item["original"], "statement mismatch")
+        result = attack(task)
+        return dict(
+            outcome={
+                "failed": "INCONCLUSIVE",
+                "proof": "POSITIVE",
+                "counterexample": "WITNESS",
+            }[result["kind"]],
+            result=result,
+        )
     if task and __package__:
         if task["kind"] == "identity":
             from .identities import Identity
@@ -588,6 +604,8 @@ def rank(items, limit=3, today=None):
             if trial["outcome"] != "NO_PILOT":
                 remaining -= 1
         c["trial"] = trial
+        if item.get("task"):
+            c["task"] = item["task"]
         if trial["outcome"] == "REDUCTION" and c["status"] == "REPORTED_OPEN":
             c["problem"] = dict(
                 original=c["original"],
@@ -638,12 +656,118 @@ def rank(items, limit=3, today=None):
                 "MODULAR_PROOF",
                 "WITNESS",
                 "IDENTITY",
+                "POSITIVE",
                 "INVARIANT",
                 "ASSISTED_REVIEW",
             }
         ),
         scope="Documentary status is supplied, not independently certified. Surviving residue density measures coverage only.",
     )
+
+
+def select(items, current=None, *, limit=3, today=None):
+    """KAIROS. Never replace the locked target in place."""
+    if __package__:
+        from . import hermes as h
+    else:
+        from types import SimpleNamespace
+
+        h = SimpleNamespace(**portable)
+    excluded = set()
+    if current is not None:
+        old = h.unpack(current)
+        if old.get("mode") != "autonomous" or old["phase"] != "REVIEW":
+            return current
+        excluded = set(old.get("previous", [])) | {
+            digest(" ".join(old["problem"]["original"].split()))
+        }
+    pool = [x for x in items if digest(" ".join(x["original"].split())) not in excluded]
+    board = rank(pool, limit, today)
+    table = {x["id"]: x for x in board["candidates"]}
+    for key in board["audit"] + board["deepen"]:
+        c = table[key]
+        if c["status"] != "REPORTED_OPEN":
+            continue
+        if "problem" in c:
+            problem = c["problem"]
+        else:
+            problem = dict(
+                original=c["original"],
+                references=list(dict.fromkeys(e["url"] for e in c["source_records"])),
+                obstacle="Audit the preliminary result against the original and all boundary cases.",
+                sufficient="Reconstruct the proof or a witness with exact arithmetic.",
+            )
+            if "task" in c:
+                problem["task"] = c["task"]
+        s = h.unpack(h.start(problem))
+        s.update(
+            mode="autonomous",
+            previous=sorted(excluded),
+            pilot=c["trial"],
+            initial=c["source_records"],
+        )
+        packet = h.seal(s)
+        if __package__ and problem.get("task", {}).get("kind") in (
+            "identity",
+            "positivity",
+        ):
+            from .discovery import solve
+
+            return solve(packet)
+        return packet
+    return current or dict(decision="need evidence", verify=board["verify"])
+
+
+def consult(packet, stage, query, reason, *, fetch=scan, archive=None):
+    """One explicit lookup. Return the updated packet, never cache a failed lookup."""
+    if __package__:
+        from . import hermes as h
+    else:
+        from types import SimpleNamespace
+
+        h = SimpleNamespace(**portable)
+    s = h.unpack(packet)
+    q = " ".join(text(query, 500).split())
+    require(stage in ("initial", "research", "final"), "unknown search phase")
+    key = digest([stage, q])
+    records = s.setdefault("literature", {})
+    if key in records:
+        return packet
+    if stage == "initial":
+        require(not s.get("initial") and not s["spent"], "initial search closed")
+    elif stage == "research":
+        require(
+            reason["trigger"] in ("obstacle", "solution", "dependency"),
+            "unjustified search",
+        )
+        text(reason["detail"])
+        require(s["phase"] in ("THEORY", "REVIEW", "CANDIDATE"), "research closed")
+        if digest(["initial", q]) in records and reason["trigger"] != "solution":
+            return packet
+    else:
+        require(
+            s["phase"] in ("AUDITED", "VERIFIED", "ASSISTED_REVIEW"),
+            "premature final check",
+        )
+    rows = fetch([{"query": q}])
+    require(
+        rows
+        and all(not r.get("error") and r.get("status") != "UNAVAILABLE" for r in rows),
+        "incomplete lookup",
+    )
+    if archive is not None:
+        archive(digest(rows), rows)
+    records[key] = dict(
+        leads=[r.get("leads", [])[:1] for r in rows],
+        query=q,
+        stage=stage,
+        reason=reason,
+        results=digest(rows),
+        urls=list(dict.fromkeys(text(r["url"], 1024) for r in rows)),
+        review="unassessed",
+    )
+    s.update(parent=packet["sha256"], revision=s["revision"] + 1)
+    return h.seal(s)
 
 
 if __name__ == "__main__":
@@ -653,7 +777,9 @@ if __name__ == "__main__":
         request = json.load(f)
     print(
         json.dumps(
-            {"rank": rank, "scan": scan, "follow": follow}[sys.argv[1]](request),
+            {"rank": rank, "scan": scan, "follow": follow, "select": select}[
+                sys.argv[1]
+            ](request),
             ensure_ascii=False,
         )
     )

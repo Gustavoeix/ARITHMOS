@@ -1,0 +1,15 @@
+{
+  "original": "For every real x in [0,1], sum(c[i]*x^i for i=0..3) >= 0 with c = [1, -4, 4, 0]",
+  "task": {
+    "kind": "positivity",
+    "coefficients": [
+      1,
+      -4,
+      4,
+      0
+    ],
+    "depth": 2
+  },
+  "obstacle": "A negative linear term.",
+  "sufficient": "An exact nonnegative expansion on each interval."
+}

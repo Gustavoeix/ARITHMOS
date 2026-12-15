@@ -24,7 +24,7 @@ for f in src.rglob("*"):
         raise SystemExit("verification failed")
 if not a.legacy:
     (dst / "scripts").mkdir(exist_ok=True)
-    for file in ("hermes.py", "heuresis.py", "aion.py"):
+    for file in ("hermes.py", "heuresis.py", "aion.py", "positivity.py"):
         origin = root / "src/arithmos" / file
         installed = dst / "scripts" / file
         shutil.copyfile(origin, installed)

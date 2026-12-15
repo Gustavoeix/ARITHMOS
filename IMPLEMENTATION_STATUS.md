@@ -1,3 +1,7 @@
+# ARITHMOS 3.0 • Implementation status
+
+The installed distribution passed 182 tests. The generated marketplace installed in an isolated Codex home. All three ZIPs passed CRC and script comparisons. The synthetic positivity example ran across all three CLI aliases. See [3.0 guide](ARITHMOS-3.md) for the finite sweep and limitations. Live ChatGPT execution, current literature coverage, originality, comparative model performance and arbitrary prose verification are unconfirmed. Positivity certificates use exact rational arithmetic without a Lean backend.
+
 # ARITHMOS 2.0 • Implementation status
 
 The first discovery release is documented in [ARITHMOS-2.md](ARITHMOS-2.md). The installed package passed 169 tests with Lean 4.12 and 4.24 plus Mathlib Ring.Basic. Discovery checks used synthetic examples and offline fixtures. Assisted review ends in a pending handoff for unsupported proofs. A local isolated Codex home accepted the plugin from the generated marketplace. The standalone script replayed HERMES deltas without third-party dependencies. AION control and isolated Skill resume were tested locally. Goal binding and the optional Responses call used mocks. ChatGPT installation, live scheduled continuation, real native agent calls, live source quality and model superiority are untested. The [evaluation protocol](benchmarks/protocols/discovery-2.md) scores reviewed records without invoking models. External literature review and mathematical judgment on arbitrary prose remain necessary.

@@ -179,7 +179,55 @@ def control(
     return save(path, s, previous)
 
 
-def run(path, original, step, *, query="", limit=3500):
+def apply_event(packet, original, event):
+    h.require(event.get("parent") == packet["sha256"], "stale proposal")
+    action = event["action"]
+    if action == "review":
+        result = h.assisted(packet, original, event["review"])
+    elif action in ("solve", "audit"):
+        h.require(
+            set(event) <= {"action", "parent", "observed_tokens"} and __package__,
+            "local backend required",
+        )
+        if action == "solve":
+            from .discovery import solve
+
+            result = solve(packet)
+        else:
+            result = audit(packet, original)
+
+    else:
+        if action == "challenge":
+            event = {k: v for k, v in event.items() if k != "observed_tokens"}
+        result = h.advance(packet, event)
+    return result
+
+
+def replay(packet, original, journal, head):
+    """Restore mathematical state from a trusted base and pinned journal head.
+    This never grants fresh resources or imports host instructions.
+    """
+    h.require(h.unpack(packet)["lock"] == h.digest(original), "wrong original")
+    chain = []
+    while head is not None:
+        h.require(
+            isinstance(head, str)
+            and len(head) == 64
+            and all(c in "0123456789abcdef" for c in head)
+            and len(chain) < 10001,
+            "invalid journal",
+        )
+        entry = json.loads((Path(journal) / (head + ".json")).read_bytes())
+        h.require(h.digest(entry) == head, "damaged delta")
+        chain.append(entry)
+        head = entry["previous"]
+    for entry in reversed(chain):
+        packet = apply_event(packet, original, entry["event"])
+        h.require(packet["sha256"] == entry["result"], "replay diverged")
+    return packet
+
+
+def run(path, original, step, *, query="", limit=3500, journal=None):
     """step receives a selective brief and returns a HERMES event, local solve/audit,
     or None on host interruption. Never execute code supplied by a checkpoint.
     """
@@ -202,6 +250,10 @@ def run(path, original, step, *, query="", limit=3500):
             remaining_tokens=None if s["tokens"] is None else s["tokens"] - s["used"],
             role={"REVIEW": "APORIA", "CANDIDATE": "ELEGCHOS"}.get(phase, "STRATEGOS"),
         )
+        if phase == "THEORY" and "attack" in brief:
+            brief["role"] = (
+                "SYNTHESIS" if brief["attack"].get("focus") == "target" else "THEORIA"
+            )
         event = step(brief)
         current = load(path, original)
         if h.digest(current) != previous:
@@ -209,30 +261,31 @@ def run(path, original, step, *, query="", limit=3500):
         if event is None:
             s.update(status="paused", reason="host interrupted")
             return save(path, s, previous)
-        h.require(event.get("parent") == packet["sha256"], "stale proposal")
         observed = event.get("observed_tokens")
         h.require(
             observed is None or type(observed) is int and observed >= 0, "bad usage"
         )
-        action = event["action"]
-        if action == "review":
-            result = h.assisted(packet, original, event["review"])
-        elif action in ("solve", "audit"):
-            h.require(
-                set(event) <= {"action", "parent", "observed_tokens"} and __package__,
-                "local backend required",
+        result = apply_event(packet, original, event)
+        if journal is not None:
+            delta = dict(
+                event=event, result=result["sha256"], previous=s.get("journal")
             )
-            if action == "solve":
-                from .discovery import solve
-
-                result = solve(packet)
+            key = h.digest(delta)
+            dest = Path(journal) / (key + ".json")
+            if dest.exists():
+                h.require(
+                    h.digest(json.loads(dest.read_bytes())) == key, "damaged delta"
+                )
             else:
-                result = audit(packet, original)
-                s.update(status="solved", reason="reconstructed solution")
+                with dest.open("x", encoding="utf8") as f:
+                    f.write(h.encode(delta))
+                    f.flush()
+                    os.fsync(f.fileno())
+            s["journal"] = key
         else:
-            if action == "challenge":
-                event = {k: v for k, v in event.items() if k != "observed_tokens"}
-            result = h.advance(packet, event)
+            s.pop("journal", None)
+        if event["action"] == "audit":
+            s.update(status="solved", reason="reconstructed solution")
         s["packet"] = result
         s["actions"] += 1
         s["used"] += observed or 0
@@ -289,6 +342,15 @@ def main(args=None):
     original = json.loads(Path(a.pop("original")).read_bytes())
     s = control(a.pop("checkpoint"), original, **a)["data"]
     packet = s.pop("packet")
+    s["research"] = h.report(packet)
+    if s["status"] == "solved":
+        s["research"].update(
+            percent=100,
+            remaining=0,
+            confidence="reconstructed",
+            route=None,
+            next_role="STOP",
+        )
     print(h.encode(dict(s, phase=packet["state"]["phase"], parent=packet["sha256"])))
 
 

@@ -73,6 +73,8 @@ def unpack(packet):
             ),
             "missing or cyclic dependency",
         )
+    if "graph" in s:
+        plan(s)
     return s
 
 
@@ -140,11 +142,356 @@ def norm(s):
     return " ".join(s.casefold().split())
 
 
+def signature(value):
+    # Mathematical case and operators matter.
+    return " ".join(text(value, 32000).split())
+
+
+def plan(s):
+    """AND within a route, OR between routes. Memoized local choice, shared costs once."""
+    g = s.get("graph")
+    if not g:
+        return None
+    require(len(g["nodes"]) <= 192, "compact graph required")
+    nodes, routes = g["nodes"], g["routes"]
+    require("target" in nodes, "missing original")
+    require(nodes["target"]["statement"] == s["problem"]["original"], "changed goal")
+    seen = set()
+    edges = {k: [] for k in nodes}
+    for k, n in nodes.items():
+        require(
+            re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,39}", k) and k not in routes,
+            "bad node",
+        )
+        sig = signature(n["statement"])
+        require(sig not in seen, "duplicate proposition")
+        seen.add(sig)
+        require(
+            n["status"]
+            in (
+                "conjecture",
+                "disputed",
+                "hypothesis",
+                "conditional",
+                "experimental",
+                "external",
+                "demonstrated",
+            ),
+            "unknown status",
+        )
+        require(
+            n["assumptions"] == s["problem"].get("assumptions", []),
+            "hidden assumptions",
+        )
+        text(n["quantifiers"])
+        text(n["obstacle"])
+        require(
+            type(n["weight"]) is int and 0 < n["weight"] <= 1000000, "invalid weight"
+        )
+        text(n["basis"])
+        require(
+            set(strings(n.get("incompatible", []))) <= nodes.keys(),
+            "unknown incompatibility",
+        )
+        if n.get("status") == "demonstrated":
+            text(n["argument"], 32000)
+            text(n["review"])
+            require(k != "target", "target must pass audit")
+    mechanisms = set()
+    for key, r in routes.items():
+        parent = r["goal"]
+        deps = strings(r["needs"])
+        require(
+            parent in nodes
+            and deps
+            and len(set(deps)) == len(deps)
+            and set(deps) <= nodes.keys(),
+            "invalid dependencies",
+        )
+        require(
+            text(r["lift"]) and text(r["gain"]) and text(r["pilot"]),
+            "missing return implication",
+        )
+        require(
+            signature(r["lift"])
+            not in (
+                signature(nodes[parent]["statement"]),
+                *(signature(nodes[d]["statement"]) for d in deps),
+            ),
+            "restatement is not a lift",
+        )
+        require(
+            text(r["risk"]) and type(r["cost"]) is int and 0 <= r["cost"] <= 1000000,
+            "missing pilot limitations or cost",
+        )
+        require(signature(r["pilot"]) != signature(r["gain"]), "pilot evidence needed")
+        sig = (parent, tuple(sorted(deps)))
+        require(sig not in mechanisms, "redundant reduction")
+        mechanisms.add(sig)
+        edges[parent].append(key)
+    memo = {}
+    visiting = set()
+
+    def visit(k):
+        require(k not in visiting, "circular proof")
+        if k in memo:
+            return memo[k]
+        visiting.add(k)
+        choices = []
+        via = nodes[k].get("via")
+        if via:
+            require(
+                via in edges[k]
+                and not routes[via].get("retired")
+                and nodes[k]["status"] == "demonstrated"
+                and all(
+                    nodes[j]["status"] == "demonstrated" for j in routes[via]["needs"]
+                ),
+                "unproved dependency",
+            )
+        for key in edges[k]:
+            r = routes[key]
+            parts = [visit(d) for d in r["needs"]]
+            if (
+                (via and via != key)
+                or r.get("retired")
+                or any(x is None for x in parts)
+            ):
+                continue
+            ids = {k}
+            chain = {k: key}
+            for group, path in parts:
+                ids.update(group)
+                chain.update(path)
+            require(
+                not any(
+                    ids.intersection(nodes[j].get("incompatible", [])) for j in ids
+                ),
+                "incompatible obligations",
+            )
+            choices.append((ids, chain))
+        visiting.remove(k)
+
+        def cost(choice):
+            ids, path = choice
+            return (
+                sum(
+                    nodes[j]["weight"]
+                    for j in ids
+                    if nodes[j].get("status") != "demonstrated"
+                ),
+                sum(routes[j]["cost"] for j in path.values()),
+                len(ids),
+                sorted(path.values()),
+            )
+
+        if not edges[k] or (nodes[k].get("status") == "demonstrated" and not via):
+            memo[k] = ({k}, {})
+        else:
+            memo[k] = min(choices, key=cost, default=None)
+        return memo[k]
+
+    best = visit("target")
+    require(memo.keys() == nodes.keys(), "orphan lemma")
+    if not best:
+        return None
+    ids, chain = best
+    pending = {i for i in ids if nodes[i].get("status") != "demonstrated"}
+    ready = [
+        i
+        for i in pending
+        if i not in chain or pending.isdisjoint(routes[chain[i]]["needs"])
+    ]
+    focus = min(ready, key=lambda i: (-nodes[i]["weight"], i))
+    remaining = sum(nodes[i]["weight"] for i in pending)
+    total = sum(nodes[i]["weight"] for i in ids)
+    return dict(
+        route=chain,
+        done=sorted(ids - pending),
+        pending=sorted(pending),
+        critical=sorted(ready),
+        focus=focus,
+        obstacle=nodes[focus]["obstacle"],
+        residual=remaining,
+        coverage=100 * (total - remaining) // total,
+    )
+
+
+def report(packet):
+    s = unpack(packet)
+    p = plan(s)
+    # Portable packets carry claims only. Reconstruct before granting full credit.
+    percent = p["coverage"] if p and len(s["frontier"]) == 1 else None
+    return dict(
+        literature="reported open at intake" if s.get("initial") else "unconfirmed",
+        originality="review final sources"
+        if any(r["stage"] == "final" for r in s.get("literature", {}).values())
+        else "not assessed",
+        mode=s.get("mode", "targeted"),
+        phase=s["phase"],
+        percent=percent,
+        remaining=None if percent is None else 100 - percent,
+        confidence="conditional on declared weights and reviews"
+        if percent is not None
+        else "undetermined",
+        route=p,
+        change=s.get("change"),
+        formal="requires local receipt check",
+        next_role={
+            "REVIEW": "APORIA",
+            "CANDIDATE": "ELEGCHOS",
+            "ASSISTED_REVIEW": "HERMES",
+            "AUDITED": "recheck",
+            "VERIFIED": "recheck",
+        }.get(s["phase"], "SYNTHESIS" if p and p["focus"] == "target" else "THEORIA"),
+    )
+
+
+def revise(s, e):
+    before = plan(s)
+    g = s.setdefault("graph", dict(nodes={}, routes={}))
+    nodes, routes = g["nodes"], g["routes"]
+    a = e["action"]
+    key = text(e["name"], 40)
+    if a == "route":
+        require(
+            key not in routes and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", key),
+            "duplicate route",
+        )
+        for k, n in e["nodes"].items():
+            require(
+                k not in nodes
+                and set(n) - {"incompatible"}
+                == {
+                    "statement",
+                    "assumptions",
+                    "quantifiers",
+                    "weight",
+                    "basis",
+                    "obstacle",
+                },
+                "invalid new node",
+            )
+            nodes[k] = dict(n, status="conjecture")
+        routes[key] = {
+            field: e[field]
+            for field in ("goal", "needs", "lift", "gain", "pilot", "risk", "cost")
+        }
+        require(signature(e["gain"]) != signature(e["lift"]), "no new operation")
+    elif a == "retire":
+        require(not routes[key].get("retired"), "already retired")
+        routes[key]["retired"] = text(e["argument"])
+    else:
+        n = nodes[key]
+        require(key != "target", "use proof or counterexample for target")
+        if a == "refute":
+            require(n["status"] == "demonstrated", "no proof to challenge")
+            n.update(status="disputed", objection=text(e["argument"]))
+            n.pop("via", None)
+        else:
+            require(n["status"] != "demonstrated", "challenge before replacing")
+            status = e["status"]
+            require(
+                status
+                in (
+                    "hypothesis",
+                    "experimental",
+                    "conditional",
+                    "external",
+                    "demonstrated",
+                ),
+                "invalid evidence",
+            )
+            if status == "demonstrated":
+                require(text(e["review"]) != e["argument"], "separate review needed")
+                n["review"] = e["review"]
+            via = e.get("via")
+            if via:
+                require(
+                    status == "demonstrated"
+                    and via in routes
+                    and routes[via]["goal"] == key
+                    and not routes[via].get("retired"),
+                    "wrong proof route",
+                )
+                require(
+                    all(
+                        nodes[j]["status"] == "demonstrated"
+                        for j in routes[via]["needs"]
+                    ),
+                    "open proof prerequisites",
+                )
+                n["via"] = via
+            require(not e.get("depends"), "cite the route with via")
+            n.update(status=status, argument=text(e["argument"], 32000))
+    if a in ("retire", "refute"):
+        changed = True
+        while changed:
+            changed = False
+            for item in nodes.values():
+                if via := item.get("via"):
+                    route = routes[via]
+                    if route.get("retired") or any(
+                        nodes[j]["status"] != "demonstrated" for j in route["needs"]
+                    ):
+                        item.update(status="conditional", lost_route=item.pop("via"))
+                        changed = True
+    after = plan(s)
+    old = set(before["pending"]) if before else set()
+    new = set(after["pending"]) if after else set()
+    trend = (
+        "replan"
+        if not after
+        else "baseline"
+        if not before
+        else (
+            "improved"
+            if after["residual"] < before["residual"]
+            else "worse"
+            if after["residual"] > before["residual"]
+            else "unchanged"
+        )
+    )
+    s["change"] = dict(
+        added=sorted(new - old),
+        removed=sorted(old - new),
+        trend=trend,
+        previous=before and before["residual"],
+        current=after and after["residual"],
+    )
+    return trend
+
+
+def graph_brief(s):
+    p = plan(s)
+    if not p:
+        return {"decision": "replace retired routes"}
+    g = s["graph"]
+    k = p["focus"]
+    return dict(
+        focus=k,
+        statement=g["nodes"][k]["statement"],
+        obstacle=p["obstacle"],
+        lift=g["routes"][p["route"][k]]["lift"] if k in p["route"] else None,
+        critical=p["critical"],
+        coverage=p["coverage"],
+        change=s.get("change"),
+        retrieve="state.graph.nodes and state.graph.routes",
+        route=p["route"],
+        proofs=p["done"],
+    )
+
+
 def assess(s, focus, method, kind, structural=False):
     """A second failure only corroborates a stall at the same live obstacle."""
     state = digest([focus, s["frontier"].get(focus), sorted(s["facts"])])
 
     prior = s.get("progress", {})
+    if "graph" in s:
+        current = plan(s)
+        state = digest(
+            [state, current and current["pending"], current and current["residual"]]
+        )
     stagnant = kind in ("necessary", "failed", "unsubstantiated")
     repeated = (
         stagnant
@@ -152,6 +499,14 @@ def assess(s, focus, method, kind, structural=False):
         and prior.get("front") == state
         and prior.get("method") == method
     )
+    if stagnant:
+        history = s.setdefault("stagnation", {})
+        repeated = repeated or (state in history and kind != "failed")
+        history[state] = method
+        if len(history) > 32:
+            del history[next(iter(history))]
+    elif kind != "pivot":
+        s.pop("stagnation", None)
     s["progress"] = dict(
         kind=kind, focus=focus, front=state, method=method, stagnant=stagnant
     )
@@ -188,6 +543,32 @@ def advance(packet, event):
         )
         return seal(s)
     require(s["phase"] in ("THEORY", "REVIEW"), "theory closed")
+    if event.get("action") in ("route", "retire", "record", "refute"):
+        require(
+            s["phase"] == "THEORY" and event["parent"] == packet["sha256"],
+            "review or stale graph",
+        )
+        method = event["method"]
+        require(
+            method == s.pop("required_method", method)
+            and method not in s.get("retired", {}).get("target", []),
+            "change mechanism",
+        )
+        key = digest(
+            {
+                k: v
+                for k, v in event.items()
+                if k not in ("parent", "observed_tokens", "method")
+            }
+        )
+        charge(s, method, key, event.get("observed_tokens"))
+        trend = revise(s, event)
+        bad = trend in ("worse", "unchanged", "replan")
+        assess(s, "target", method, "unsubstantiated" if bad else trend)
+        if trend == "replan":
+            s.update(phase="REVIEW", review_focus="target", blocked=[method])
+        s["parent"] = packet["sha256"]
+        return seal(s)
     require(
         set(event)
         <= {
@@ -400,6 +781,27 @@ def context(packet, query="", limit=3500):
         measured_tokens=s["measured_tokens"],
         unobserved_actions=s["unobserved"],
     )
+    if s.get("problem", {}).get("references"):
+        out["references"] = {
+            "count": len(s["problem"]["references"]),
+            "retrieve": "state.problem.references",
+        }
+    if "graph" in s:
+        out["attack"] = graph_brief(s)
+        if len(encode(out)) > limit:
+            out["attack"] = {
+                k: v
+                for k, v in out["attack"].items()
+                if k in ("focus", "coverage", "retrieve", "decision")
+            }
+    if s.get("pilot"):
+        out["pilot"] = {
+            "outcome": s["pilot"]["outcome"],
+            "retrieve": "state.pilot",
+            "initial": "state.initial",
+        }
+    if s.get("literature"):
+        out["sources"] = {"count": len(s["literature"]), "retrieve": "state.literature"}
     for optional in ("retired", "required_method", "last_rejections", "progress"):
         if not out[optional]:
             del out[optional]
@@ -531,6 +933,8 @@ if __name__ == "__main__":
 
     if sys.argv[1] == "start":
         result = start(read(sys.argv[2]))
+    elif sys.argv[1] == "status":
+        result = report(read(sys.argv[2]))
     elif sys.argv[1] == "context":
         result = context(read(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "")
     elif sys.argv[1] in ("review", "handoff"):

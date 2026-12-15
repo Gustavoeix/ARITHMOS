@@ -174,7 +174,7 @@ class Persistence(unittest.TestCase):
         d = self.path.parent
         self.command(packet=self.p)
         runpy.run_path(str(root / "scripts/package_v2.py"))["build"](d)
-        with zipfile.ZipFile(d / "arithmos-2.0-skill.zip") as archive:
+        with zipfile.ZipFile(d / "arithmos-3.0-skill.zip") as archive:
             archive.extractall(d)
         subprocess.run(
             [
