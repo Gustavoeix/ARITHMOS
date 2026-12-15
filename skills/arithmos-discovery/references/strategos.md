@@ -1,4 +1,5 @@
 # STRATEGOS
+Load marker: STRATEGOS-301-CAP. For ARITHMOS CHECK report only observed state, checkpoint count, limit and missing capabilities. A diagnostic never starts research.
 
 Choose one tractable obstruction.
 

@@ -18,16 +18,20 @@ src = root / "skills" / name
 dst = (Path.home() if a.user else a.repo) / ".agents/skills" / name
 if dst.exists():
     parser.error(f"Already present: {dst}. Move it aside manually to update.")
-shutil.copytree(src, dst)
-for f in src.rglob("*"):
-    if f.is_file() and f.read_bytes() != (dst / f.relative_to(src)).read_bytes():
-        raise SystemExit("verification failed")
-if not a.legacy:
-    (dst / "scripts").mkdir(exist_ok=True)
-    for file in ("hermes.py", "heuresis.py", "aion.py", "positivity.py"):
-        origin = root / "src/arithmos" / file
-        installed = dst / "scripts" / file
-        shutil.copyfile(origin, installed)
-        if installed.read_bytes() != origin.read_bytes():
-            raise SystemExit("script verification failed")
+if a.legacy:
+    shutil.copytree(src, dst)
+    for f in src.rglob("*"):
+        if f.is_file() and f.read_bytes() != (dst / f.relative_to(src)).read_bytes():
+            raise SystemExit("verification failed")
+else:
+    import runpy
+
+    files = runpy.run_path(str(root / "scripts/package_v2.py"))["resources"]()
+    dst.mkdir(parents=True)
+    for relative, data in files.items():
+        file = dst / relative
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(data)
+        if file.read_bytes() != data:
+            raise SystemExit("verification failed")
 print(dst)

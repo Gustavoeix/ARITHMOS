@@ -7,6 +7,7 @@ import sqlite3
 import sys
 import tempfile
 from importlib.util import find_spec
+from importlib.metadata import version
 from pathlib import Path
 
 
@@ -34,11 +35,14 @@ def inspect(db):
     except sqlite3.Error:
         fatal.append("SQLite unavailable or database invalid")
     roots = [Path.cwd(), *Path.cwd().parents, Path.home()]
-    skills = [
-        str(root / ".agents/skills/arithmos")
-        for root in roots
-        if (root / ".agents/skills/arithmos/SKILL.md").is_file()
-    ]
+    skills = sorted(
+        {
+            str(root / ".agents/skills" / name)
+            for root in roots
+            for name in ("arithmos", "arithmos-discovery")
+            if (root / ".agents/skills" / name / "SKILL.md").is_file()
+        }
+    )
     available = None
     try:
         available = (
@@ -72,6 +76,8 @@ def inspect(db):
         },
         codex=shutil.which("codex"),
         skills=skills,
+        package_version=version("arithmos"),
+        plugin_execution="unconfirmed; use ARITHMOS CHECK in the installed Skill",
         free_bytes=shutil.disk_usage(".").free,
         pdflatex=shutil.which("pdflatex"),
         dashboard="static HTML; browser required",

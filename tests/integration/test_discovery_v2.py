@@ -200,7 +200,7 @@ class Discovery(unittest.TestCase):
                     self.assertEqual(sum("/references/" in n for n in z.namelist()), 15)
                     if "plugin" in f.name:
                         self.assertEqual(
-                            json.loads(z.read("plugin.json"))["version"], "3.0.0"
+                            json.loads(z.read("plugin.json"))["version"], "3.0.1"
                         )
                     script = next(n for n in z.namelist() if n.endswith("hermes.py"))
                     z.extractall(d)
