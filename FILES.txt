@@ -20,6 +20,7 @@ LABORATORIO.md
 LICENSE
 MATEMATICA.md
 METODOS.md
+PLUGIN-3.0.1.md
 README.md
 SECURITY.md
 benchmarks/problems/modular.json

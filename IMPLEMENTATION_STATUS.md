@@ -1,3 +1,7 @@
+# ARITHMOS 3.0.1 • Plugin repair
+
+189 tests passed from a clean Git index export. The Codex app server listed the installed Skill as enabled with no errors. The cloud read check used 3.0.0. ChatGPT installation of 3.0.1 and cross-turn execution remain unconfirmed. See [diagnostics and validation](PLUGIN-3.0.1.md).
+
 # ARITHMOS 3.0 • Implementation status
 
 The installed distribution passed 182 tests. The generated marketplace installed in an isolated Codex home. All three ZIPs passed CRC and script comparisons. The synthetic positivity example ran across all three CLI aliases. See [3.0 guide](ARITHMOS-3.md) for the finite sweep and limitations. Live ChatGPT execution, current literature coverage, originality, comparative model performance and arbitrary prose verification are unconfirmed. Positivity certificates use exact rational arithmetic without a Lean backend.

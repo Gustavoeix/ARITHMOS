@@ -1,4 +1,7 @@
 # Changes
+## 3.0.1 • Plugin diagnostics and persistence
+- Validate portable resources before packaging, add ARITHMOS CHECK, read-only ACTIVE and cumulative checkpoint limits. See PLUGIN-3.0.1.md.
+
 ## 3.0.0 • Discovery and convergence
 - Added alternative proof routes, weighted progress, selective literature checks, incremental replay and exact unit-interval positivity certificates. See ARITHMOS-3.md.
 

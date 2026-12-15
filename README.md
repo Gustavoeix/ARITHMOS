@@ -1,4 +1,6 @@
 # ARITHMOS 3.0
+[Correção 3.0.1 • instalação, ARITHMOS CHECK e limites de checkpoints](PLUGIN-3.0.1.md)
+
 [Guia 3.0 • rotas, busca e auditoria](ARITHMOS-3.md) · [Skill portátil](dist/arithmos-3.0-skill.zip) · [Plugin](dist/arithmos-3.0-plugin.zip)
 
 [AION • Arithmos Persistence](ARITHMOS-2.md#aion)
