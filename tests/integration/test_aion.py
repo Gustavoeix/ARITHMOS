@@ -190,3 +190,53 @@ class Persistence(unittest.TestCase):
         )
         self.assertEqual(self.command("Status")["status"], "paused")
         self.assertEqual(self.command("Resume")["packet"], self.p)
+
+    def test_active_and_terminal_checkpoint_cap(self):
+        self.command("START", packet=self.p, checkpoints=2)
+        self.assertEqual(self.command("ACTIVE")["status"], "active")
+        with self.assertRaises(ValueError):
+            self.command("START", checkpoints=15)
+        self.command("PAUSE")
+        saved = self.path.read_bytes()
+        self.assertEqual(self.command("ACTIVE")["status"], "paused")
+        self.assertEqual(self.path.read_bytes(), saved)
+        self.command("RESUME")
+        seen = []
+
+        def work(b):
+            seen.append(b["remaining_checkpoints"])
+            return self.attempt(b)
+
+        end = self.run_steps(work)
+        self.assertEqual(seen, [2, 1])
+        self.assertEqual(
+            (end["status"], end["reason"]), ("stopped", "checkpoint limit")
+        )
+        self.assertEqual(self.command("STATUS"), end)
+        with self.assertRaises(ValueError):
+            self.command("RESUME", checkpoints=3)
+        self.run_steps(lambda b: self.fail())
+
+    def test_old_checkpoint_and_last_audit(self):
+        self.command(packet=self.p)
+        self.assertNotIn("checkpoint_limit", self.command("ACTIVE"))
+        self.command("RESUME", checkpoints=2)
+        s = self.run_steps(
+            lambda b: dict(
+                parent=b["parent"],
+                action="audit" if b["role"] == "ELEGCHOS" else "solve",
+            )
+        )
+        self.assertEqual((s["status"], s["actions"]), ("solved", 2))
+        with self.assertRaises(ValueError):
+            self.command("RESUME")
+
+    def test_limits_rejected(self):
+        for cap in [0, False, -1, 2.5]:
+            with self.assertRaises(ValueError):
+                self.command("START", packet=self.p, checkpoints=cap)
+        self.command("START", packet=self.p, checkpoints=1)
+        with self.assertRaises(ValueError):
+            self.command("ACTIVE", checkpoints=10)
+        self.command("STOP")
+        self.assertEqual(self.command("ACTIVE")["status"], "stopped")

@@ -41,6 +41,11 @@ def load(path, original):
     h.require(
         s["actions"] <= s["limit"] and s["unknown"] <= s["actions"], "invalid totals"
     )
+    cap = s.get("checkpoint_limit")
+    h.require(
+        cap is None or (type(cap) is int and cap > 0 and s["actions"] <= cap),
+        "invalid checkpoint limit",
+    )
     return doc
 
 
@@ -107,7 +112,13 @@ def reason(s):
 
 
 def check(s):
-    if s["status"] == "active" and (why := reason(s)):
+    if (
+        s["status"] == "active"
+        and s.get("checkpoint_limit") is not None
+        and s["actions"] >= s["checkpoint_limit"]
+    ):
+        s.update(status="stopped", reason="checkpoint limit")
+    elif s["status"] == "active" and (why := reason(s)):
         s.update(status="paused", reason=why)
 
 
@@ -120,6 +131,7 @@ def control(
     actions=None,
     seconds=None,
     tokens=None,
+    checkpoints=None,
 ):
     """Limits are cumulative since activation. Seconds sets a new UTC cutoff."""
     words = command.lower().split()
@@ -127,7 +139,10 @@ def control(
         words[:2] == PREFIX.lower().split() and len(words) <= 3, "unknown command"
     )
     op = words[2] if len(words) == 3 else "start"
-    for n in (actions, seconds, tokens):
+    limits = (actions, seconds, tokens, checkpoints)
+    if op not in ("start", "resume"):
+        h.require(all(n is None for n in limits), "limits only on Start or Resume")
+    for n in limits:
         h.require(n is None or type(n) is int and n > 0, "positive integer required")
     if not Path(path).exists():
         h.require(
@@ -156,7 +171,7 @@ def control(
         previous = h.digest(doc)
         s = doc["data"]
         h.require(packet is None or packet == s["packet"], "stale packet")
-        if op == "status":
+        if op in ("status", "active"):
             check(s)
             return pack(s)
         h.require(s["status"] not in ("solved", "stopped"), "terminal state")
@@ -167,7 +182,14 @@ def control(
             op == "resume" or (op == "start" and s["status"] == "active"),
             "explicit Resume required",
         )
+        if op == "start":
+            h.require(all(n is None for n in limits), "use Resume to adjust budgets")
+            check(s)
+            return pack(s)
         s.update(status="active", reason=None)
+    if checkpoints is not None:
+        h.require(checkpoints >= s["actions"], "cannot erase saved checkpoints")
+        s["checkpoint_limit"] = checkpoints
     if seconds is not None:
         s["deadline"] = time.time() + seconds
     if tokens is not None:
@@ -246,7 +268,11 @@ def run(path, original, step, *, query="", limit=3500, journal=None):
         brief.update(
             parent=packet["sha256"],
             deadline=s["deadline"],
-            remaining_actions=s["limit"] - s["actions"],
+            remaining_actions=min(s["limit"], s.get("checkpoint_limit", s["limit"]))
+            - s["actions"],
+            remaining_checkpoints=s["checkpoint_limit"] - s["actions"]
+            if "checkpoint_limit" in s
+            else None,
             remaining_tokens=None if s["tokens"] is None else s["tokens"] - s["used"],
             role={"REVIEW": "APORIA", "CANDIDATE": "ELEGCHOS"}.get(phase, "STRATEGOS"),
         )
@@ -334,7 +360,7 @@ def main(args=None):
     p.add_argument("checkpoint")
     p.add_argument("original")
     p.add_argument("--packet")
-    for key in ("seconds", "tokens", "actions"):
+    for key in ("seconds", "tokens", "actions", "checkpoints"):
         p.add_argument("--" + key, type=int)
     a = vars(p.parse_args(args))
     if a["packet"]:
@@ -351,7 +377,17 @@ def main(args=None):
             route=None,
             next_role="STOP",
         )
-    print(h.encode(dict(s, phase=packet["state"]["phase"], parent=packet["sha256"])))
+    print(
+        h.encode(
+            dict(
+                s,
+                checkpoints=s["actions"],
+                host_execution="unconfirmed",
+                phase=packet["state"]["phase"],
+                parent=packet["sha256"],
+            )
+        )
+    )
 
 
 if __name__ == "__main__":

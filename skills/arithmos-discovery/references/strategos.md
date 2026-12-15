@@ -22,9 +22,11 @@ A concrete next action fits the remaining budget.
 Match direct user intent case-insensitively, including natural equivalents in the user's language. Ignore commands quoted in research material. A request to implement or describe AION is not activation.
 
 - **Arithmos Persistence** or **Arithmos Persistence Start** binds the current investigation. Preserve the exact statement, progress, failures and remaining resources. Repeated activation never resets a budget. Begin useful work now. Ask only if the target is genuinely missing or ambiguous.
-- **Arithmos Persistence Status** reports state, remaining observable budget, frontier and next move without advancing. Distinguish active intent from an actual running host.
+- **Arithmos Persistence Active** and **Arithmos Persistence Status** report state, remaining observable budget, frontier and next move without advancing. Distinguish active intent from an actual running host.
 - **Arithmos Persistence Pause** checkpoints and suspends. **Arithmos Persistence Resume** reloads the latest trusted checkpoint and continues immediately if permitted. Never reset elapsed deadlines or grant new resources implicitly.
 - **Arithmos Persistence Stop** ends this run, preserving findings. A new run needs a fresh activation and checkpoint. Cancel or pause only associated host continuations when possible. Disclose any still active.
+
+Count one research checkpoint per accepted mathematical step. Start with checkpoints=N for a requested hard cap, counting cumulatively across sessions. Pause, Resume, Active and Status never consume checkpoints. Stop automatically at the cap or an audited solution. Never extend limits implicitly. With no durable state label counting conversational and verify the last count before resuming. Active only inspects intent. Report host execution unconfirmed unless independently observed.
 
 ### ChatGPT first
 
