@@ -1,4 +1,7 @@
 # Changes
+## 3.0.2 • ChatGPT loader isolation
+- Separate plugin and Skill identifiers, distinguish entry and resource reads and generate a diagnostic plugin and an independent conversation guide. See PLUGIN-3.0.2.md.
+
 ## 3.0.1 • Plugin diagnostics and persistence
 - Validate portable resources before packaging, add ARITHMOS CHECK, read-only ACTIVE and cumulative checkpoint limits. See PLUGIN-3.0.1.md.
 

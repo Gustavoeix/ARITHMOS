@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 NAME = "arithmos-discovery"
-VERSION = "3.0.1"
+VERSION = "3.0.2"
 ROLES = "analysis aporia axioma computatio elegchos episteme genesis hermes heuresis mnemosyne oikonomia polymath strategos synthesis theoria".split()
 SCRIPTS = "aion hermes heuresis positivity health".split()
 ENTRY = "SKILL.md"
@@ -33,7 +33,7 @@ def validate(files, manifest=None):
     )
     if manifest is not None:
         require(
-            manifest["name"] == NAME
+            manifest["name"] == "arithmos-research"
             and manifest["version"] == VERSION
             and manifest["description"].strip()
             and manifest["$schema"]

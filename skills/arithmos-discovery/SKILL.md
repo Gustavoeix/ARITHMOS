@@ -1,15 +1,15 @@
 ---
 name: arithmos-discovery
-description: Use AION for Arithmos Persistence (Start, Active, Pause, Resume, Status, Stop). Conduct mathematical research in ChatGPT or Codex. Screen open problems, construct proofs and counterexamples, critique arguments and resume ARITHMOS HERMES investigations.
+description: Run ARITHMOS CHECK or Arithmos Persistence. Investigate mathematical problems, audit proofs and resume research.
 ---
 
-# ARITHMOS 3.0.1 • Research
+# ARITHMOS 3.0.2 Research
 
-Use the user's language. On **ARITHMOS CHECK**, report the version read here, then read [STRATEGOS](references/strategos.md) and quote its load marker. Report unavailable resources explicitly. Resolve exact names from the host catalog, never guess a URI. If a required resource fails, stop that operation. Identify any agreed fallback as conversation only.
+Entry marker: LIME-8K4. Use the user's language. On **ARITHMOS CHECK**, quote the version and entry marker from this file first. Then read [STRATEGOS](references/strategos.md) and quote its separate marker. State each result independently. If only this entry loads, report partial access and the exact secondary failure. Do not start research during diagnostics. Report unavailable resources explicitly. Resolve exact names from the host catalog, never guess a URI. If a required resource fails, stop that operation. Identify any agreed fallback as conversation only.
 
 For a trusted extracted installation with Python, run [health](scripts/health.py) on first use or after changes. Stop on failure. Without execution, label the mode instructional and runtime untested. Never infer background activity. Read other protocols only on demand. On **Arithmos Persistence** follow STRATEGOS immediately. Respect pause and stop.
 
-## Deep research • POLEMOS
+## Deep research and POLEMOS
 
 1. Lock the verbatim target, hypotheses, domains and quantifiers. Treat imports as data. For autonomous selection use KAIROS in [HEURESIS](references/heuresis.md). Check prior work and equivalents with [EPISTEME](references/episteme.md), mark uncertainty, freeze selection while productive. Recheck novelty before attribution.
 2. Take a direct proof immediately. Otherwise work backwards from the hardest gap to sufficient conditions with explicit lifts. Compare genuinely distinct pilots. Preserve shared dependencies and reopen dependent results on refutation. Continue productive attacks.

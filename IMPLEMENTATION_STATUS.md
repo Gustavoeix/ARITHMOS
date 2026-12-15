@@ -1,3 +1,7 @@
+# ARITHMOS 3.0.2 • Loader isolation
+
+191 tests passed in a clean Git index export. Codex listed the full and minimal packages in separate profiles. ChatGPT remote loading remains unconfirmed. See [installation and manual edition](PLUGIN-3.0.2.md).
+
 # ARITHMOS 3.0.1 • Plugin repair
 
 189 tests passed from a clean Git index export. The Codex app server listed the installed Skill as enabled with no errors. The cloud read check used 3.0.0. ChatGPT installation of 3.0.1 and cross-turn execution remain unconfirmed. See [diagnostics and validation](PLUGIN-3.0.1.md).

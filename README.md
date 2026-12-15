@@ -1,5 +1,5 @@
 # ARITHMOS 3.0
-[Correção 3.0.1 • instalação, ARITHMOS CHECK e limites de checkpoints](PLUGIN-3.0.1.md)
+[Instalação 3.0.2 • ChatGPT, Codex e diagnóstico](PLUGIN-3.0.2.md) · [Edição conversacional](dist/ARITHMOS-ChatGPT.md)
 
 [Guia 3.0 • rotas, busca e auditoria](ARITHMOS-3.md) · [Skill portátil](dist/arithmos-3.0-skill.zip) · [Plugin](dist/arithmos-3.0-plugin.zip)
 

@@ -92,3 +92,44 @@ class Health(unittest.TestCase):
                 for name in mod.__all__:
                     self.assertTrue(hasattr(mod, name), name)
         self.assertEqual(len(found), 20)
+
+    def test_chatgpt_entry_isolation(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self.build["build"](root)
+            with (
+                zipfile.ZipFile(root / "arithmos-3.0-plugin.zip") as full,
+                zipfile.ZipFile(root / "diagnostics/entry-only.zip") as minimal,
+            ):
+                entry = "skills/arithmos-discovery/SKILL.md"
+                self.assertEqual(minimal.namelist(), ["plugin.json", entry])
+                self.assertEqual(full.read("plugin.json"), minimal.read("plugin.json"))
+                self.assertNotEqual(self.meta["name"], "arithmos-discovery")
+                self.assertIn(b"CEDAR-6P9", minimal.read(entry))
+                self.assertIn(b"LIME-8K4", full.read(entry))
+                self.assertNotIn(b"STRATEGOS-302-7Q", full.read(entry))
+                self.assertIn(
+                    b"STRATEGOS-302-7Q",
+                    full.read("skills/arithmos-discovery/references/strategos.md"),
+                )
+                self.assertTrue(minimal.read(entry).isascii())
+                self.assertTrue(full.read(entry).isascii())
+                self.assertNotIn(b"](", minimal.read(entry))
+            with zipfile.ZipFile(root / "arithmos-3.0-marketplace.zip") as z:
+                spec = json.loads(z.read(".agents/plugins/marketplace.json"))[
+                    "plugins"
+                ][0]
+                self.assertEqual(spec["name"], self.meta["name"])
+                base = spec["source"]["path"].removeprefix("./")
+                self.assertEqual(json.loads(z.read(base + "/plugin.json")), self.meta)
+                self.assertIn(base + "/" + entry, z.namelist())
+
+    def test_manual_edition(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.build["build"](td)
+            guide = Path(td, "ARITHMOS-ChatGPT.md").read_bytes()
+            self.assertIn(b"MANUAL", guide)
+            self.assertNotIn(b"](references/", guide)
+            for name, data in self.files.items():
+                if name.startswith("references/"):
+                    self.assertIn(data, guide)

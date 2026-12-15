@@ -21,6 +21,7 @@ LICENSE
 MATEMATICA.md
 METODOS.md
 PLUGIN-3.0.1.md
+PLUGIN-3.0.2.md
 README.md
 SECURITY.md
 benchmarks/problems/modular.json
@@ -46,12 +47,14 @@ configs/high.toml
 configs/low.toml
 configs/maximum.toml
 configs/ultra-low.toml
+dist/ARITHMOS-ChatGPT.md
 dist/arithmos-2.0-marketplace.zip
 dist/arithmos-2.0-plugin.zip
 dist/arithmos-2.0-skill.zip
 dist/arithmos-3.0-marketplace.zip
 dist/arithmos-3.0-plugin.zip
 dist/arithmos-3.0-skill.zip
+dist/diagnostics/entry-only.zip
 docs/architecture/README.md
 docs/development/README.md
 docs/installation/README.md
