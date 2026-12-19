@@ -1,1 +1,0 @@
-{"original":"Synthesize an integer telescoping certificate for the sum of cubes.","source":"summation benchmark","task":{"kind":"map","first":[{"c":1,"x":1},{"c":1}],"second":[],"source":[{"c":1,"x":3}],"degree":4,"signs":[1]}}

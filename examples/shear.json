@@ -1,1 +1,0 @@
-{"original":"Construct an invariant for a nonlinear shear in translated coordinates.","source":"nonlinear benchmark","task":{"kind":"map","first":[{"c":1,"x":1},{"c":1}],"second":[{"c":1,"y":1},{"c":3,"x":2},{"c":3,"x":1},{"c":1}]}}

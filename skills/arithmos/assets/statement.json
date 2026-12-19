@@ -1,1 +1,0 @@
-{"original":"Six divides n cubed minus n for every natural n.","formula":{"coeff":[0,-1,0,1],"modulus":6},"source":"known benchmark","domain":"Nat","quantifiers":"forall"}

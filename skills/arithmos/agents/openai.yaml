@@ -1,4 +1,0 @@
-interface:
-  display_name: "ARITHMOS"
-  short_description: "Investigate and verify discrete mathematical problems"
-  default_prompt: "Use $arithmos to prepare a bounded mathematical investigation and report its evidence."

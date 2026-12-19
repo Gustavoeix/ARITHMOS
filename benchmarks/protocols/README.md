@@ -1,6 +1,0 @@
-# Local fixtures
-Run python benchmarks/runners/run.py from the checkout. Compare direct evaluation with triage plus scan on six fixed inputs. Each timing covers 20 repetitions. A changed fixture or incorrect result fails the run. No model comparison is implied. Redirect stdout to a fresh JSON file for archival.
-
-Run python benchmarks/runners/adaptive.py to compare ledger loads for one mixed query after indexing and to compare two schedules on the same six-case budget. The hundred unrelated squares tasks favor filtering. The short campaign deliberately puts the costly task first. The comparison combines pilot size and ranking effects. It measures neither wall-clock speed nor general research quality.
-
-Run python benchmarks/runners/residues.py with Lean 4.12 on PATH. This uses an isolated in-memory ledger. Six positive training cases supply candidate entries. Validation varies constants and steps, excluding training task hashes. A separate set of 492 probes uses different steps and shares coefficient pairs. The metric counts calls to the linear solver during synthesis only. It excludes table lookups, verification, training and replay. A lower count cannot establish elapsed-time improvement.

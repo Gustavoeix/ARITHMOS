@@ -1,17 +1,15 @@
-# Changes
-## Unreleased
-- Added replayable proof graphs for integer polynomial orbits, invariant loci, recursive lemma discovery, strategy transfer and Lean proof generation.
-- Added four audited exact task types, polynomial proposal and critique rounds, and a separate three-way holdout runner.
-- Added kernel expression checking, typed composition and optional local GGUF cooperation with proof replay.
-- Added checkpointed Erdős–Straus exploration, polynomial lifting, Lean coverage proofs, prime reduction and standalone verification.
-- Added opt-in residue policies learned from verified progression projects with validation, rollback and independent enumeration.
-- Added residue-based witness synthesis, linked progression projects, witness evaluation and Lean checks for solutions and counterexamples.
-- Indexed structural memory, added bilingual topic search and optional adaptive campaign ranking.
-- Added structural project recall, provider observation history, linear equations and affine witness synthesis with Lean checks.
-- Added claim review and revision with typed evidence receipts and dependency fingerprints.
-- Moved Python sources into src and exposed twenty scientific interfaces.
-- Added packaged profile limits, Lake project, installers and categorized tests.
-- Included nested Python packages and configuration in replay exports.
+# 6.0.0-rc1
 
-## 1.1.0
-See [the earlier change record](CHANGES.txt) and [laboratory guide](LABORATORIO.md) for the autonomous research extension.
+Base integral em legacy, com os 100 arquivos conferidos contra o arquivo
+ARITHMOS-5.2.0.zip de SHA-256
+dd542ad4b38dfa266fc37b4c4802d6b1933a1ebfee96f85cfa78e44d6efef346.
+Os manifestos antigos permanecem vinculados ao núcleo 5.2.0. Não substitua
+o índice de integridade interno pelo manifesto da raiz.
+
+A raiz acrescenta bootstrap por revisão, configuração e skill de repositório,
+interface JSON, coordenação HIVE, monitoramento de custos, pilotos exatos,
+memória de provas, versões de política, checkpoints SQLite e benchmarks.
+O comando de pesquisa histórico permanece documentado na skill legada.
+O arquivo reports/audit contém inventário por hash, símbolos, imports,
+títulos e chaves de dados. A revisão estática e os diagnósticos não cobrem
+todas as combinações de entrada nem constituem auditoria formal de segurança.

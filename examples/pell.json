@@ -1,1 +1,0 @@
-{"original":"Find a nonconstant polynomial invariant of (x,y) ↦ (3x+4y,2x+3y).","source":"Pell benchmark","task":{"kind":"map","first":[{"c":3,"x":1},{"c":4,"y":1}],"second":[{"c":2,"x":1},{"c":3,"y":1}]}}

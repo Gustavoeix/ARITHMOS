@@ -1,129 +1,78 @@
-# ARITHMOS 1.1
-[Busca de invariantes e lemas por indução simultânea](INVESTIGACAO.md)
+# ARITHMOS 6.0 — Mathematical Research Harness
 
-[Cálculo exato, diálogo POLYMATH e avaliação reservada](MATEMATICA.md)
+**6.0.0-rc1** · Native. Adaptive. Multi-Agent. Persistent. Verifiable.
 
-[Composição de métodos, provas do núcleo Lean e modelos locais](METODOS.md) inclui exemplos reproduzíveis.
+Camada de pesquisa para um coordenador no Codex ou ChatGPT. Não inclui modelo,
+serviço de inferência, daemon ou chaves. Requer Python 3.10+ com SQLite e zlib
+para execução. Validado em Python 3.12.14. O runtime usa a biblioteca padrão.
 
-Leia o [guia da expedição de Erdős–Straus](EXPEDICAO.md) para reproduzir a busca, as provas e a avaliação externa com SymPy.
+## Inicialização
 
-See [periodic witnesses](skills/arithmos/references/commands.md#periodic-witnesses) to extend an unsuccessful affine search and verify its new question.
+Use uma cópia confiável do pacote extraído. Abra a raiz ARITHMOS no Codex.
+No ChatGPT, forneça o ZIP ou acesso ao repositório e indique AGENTS.md e
+.agents/skills/arithmos/SKILL.md. A leitura de um repositório só permite
+diagnóstico documental quando não há executor com acesso aos arquivos.
 
-See [indexed memory and adaptive campaigns](skills/arithmos/references/commands.md#indexed-memory-and-adaptive-campaigns) for offline topic search and scheduling.
+> Inicialize o ARITHMOS 6.0 disponível em https://github.com/Gustavoeix/ARITHMOS e utilize integralmente sua infraestrutura matemática.
 
-See [cross-project memory, provider history and linear equations](skills/arithmos/references/commands.md#cross-project-memory-and-literature) for the latest commands.
+Essa frase pressupõe publicação de uma revisão 6.0 confiável no remoto.
+Enquanto ela não existir, use este ZIP. O coordenador deve localizar VERSION,
+confirmar a revisão, ler AGENTS.md e executar o diagnóstico na raiz. Um
+bootstrap já confiável também pode obter a revisão por hash completo.
 
-See [installation](docs/installation/README.md), [architecture](docs/architecture/README.md), [usage](docs/usage/README.md), [mathematics](docs/mathematics/README.md), [verification](docs/verification/README.md) and [development](docs/development/README.md).
+```sh
+python3 -B bootstrap.py
+python3 -B bootstrap.py https://github.com/Gustavoeix/ARITHMOS.git "$COMMIT_APROVADO" ../checkout
+```
 
-An offline-first mathematical research ledger and Codex Skill. The executable domains cover polynomial divisibility, primality of quadratic values, sums of two squares, power sums, binomial moments and finite Goldbach searches. Other questions can be recorded and explored manually. Read IMPLEMENTATION_STATUS.md for scope and evidence.
+O segundo comando é opcional. Usa Git e falha se a revisão ou o manifesto
+não corresponder. Não use um hash desconhecido. O manifesto detecta danos,
+sem autenticar o editor. Não instale dependências externas para o núcleo.
 
-## Start with the Skill
-From the repository on Linux with Python 3.12, or inside Ubuntu on WSL2 (untested), run
+## Missão de exemplo
 
-    python3 -m venv .venv
-    . .venv/bin/activate
-    python -m pip install -r requirements.lock
-    python -m pip install --no-build-isolation -e .
-    python scripts/install_skill.py
-    arithmos doctor
+Execute na raiz. A saída é JSON. Escolha um banco por investigação com
+--db e uma ramificação com -b. Os padrões são mission.sqlite e main.
 
-For this Cloud workspace the local Skill is already installed. Use the following shell setup in the same environment for the tested CLI and optional Lean binary.
+```sh
+python3 -B -m harness 'ARITHMOS INIT — 0 AGENTS' '{"target":"Para todo x real em [0,1], x² ≥ 0"}'
+python3 -B -m harness 'ARITHMOS DEEP RESEARCH'
+python3 -B -m harness next
+python3 -B -m harness deep '{"protocol":"theoria"}'
+python3 -B -m harness exact '{"kind":"box","task":{"variables":["x"],"poly":[[1,[2]]],"box":[[0,1]]}}'
+python3 -B -m harness 'ARITHMOS STATUS'
+python3 -B -m harness checkpoint '{"scope":"proof"}'
+python3 -B -m harness 'ARITHMOS PAUSE'
+python3 -B -m harness 'ARITHMOS PERSISTENCE RESUME'
+python3 -B -m harness verify
+python3 -B -m harness finish
+python3 -B -m harness 'ARITHMOS AUTOGENESIS'
+python3 -B -m harness 'ARITHMOS BENCHMARK'
+```
 
-    cd /workspace/arithmos
-    export PATH=/workspace/work/clean/bin:/workspace/work/lean-4.12.0-linux/bin:$PATH
+CHECK e INIT executam health.py da base. BENCHMARK repete apenas os
+ensaios locais. STOP encerra a ramificação, finish registra conclusão
+administrativa e avalia uma política. Nenhum deles declara a conjectura resolvida.
+Sem alvo, next recomenda KAIROS. Use target com statement, hipóteses,
+quantificadores e domínio. Para auditar uma solução direta, registre a prova,
+solicite ELEGCHOS e confirme a tradução entre alvo e certificado.
+Leia [arquitetura e comandos](ARCHITECTURE.md), [relatório](reports/RESULTS.md)
+e [migração](CHANGELOG.md). Execute python3 -B -m unittest discover -s tests -v.
 
-For fresh machines use the official Lean 4.12.0 release for your OS. Put its actual bin directory first on PATH. The checker runs in temporary directories with a minimal environment. Elan shims may need to be replaced on PATH by the toolchain directory. No Mathlib required. Native Windows, macOS and WSL have not been tested. Windows users can install Ubuntu with PowerShell command `wsl --install -d Ubuntu` and run the Linux commands there with python3-venv installed.
+## HIVE opcional
 
-Launch Codex from the project with the environment active. Invoke **$arithmos Investigate whether 14 divides n^7 − n for all natural numbers. Use DISCOVER with 8 cases and verify the generated theorem.** If necessary restart Codex after installation. The Skill uses the current conversation for reasoning. Only the optional paired benchmark launches independent Codex CLI trials. The research engine uses no paid API. See skills/arithmos/references/index.md for the protocol map.
+INIT aceita 0 a 6, inclusive “Inicialize o ARITHMOS com quatro subagentes”.
+O número no comando é o máximo autorizado. O coordenador só deve preencher
+host_slots, native_tool, depth_one e tools após observar o catálogo real,
+confirmar vagas e assegurar que não haverá delegação recursiva. Sem isso
+o limite efetivo é zero. O parâmetro nativo do Codex limita a sessão a seis
+quando suportado e carregado. A autorização individual continua obrigatória.
 
-The installer copies to .agents/skills/arithmos and checks all bytes. Use --repo PATH for another checkout or --user for the documented home location. To uninstall move that directory outside the Skill search path. To update move the old copy aside, inspect local changes and reinstall. Existing Skills are never overwritten. Specification checked at https://developers.openai.com/codex/skills/.
+```sh
+python3 -B -m harness task '{"role":"THEORIA","goal":"Deduzir positividade por quadrado","domain":"R","strategy":"SOS","tools":[],"cost":2,"success":"identidade exata","stop":"obstrução explícita"}'
+python3 -B -m harness schedule
+```
 
-## Reproduce a research session
-Use a new empty directory for the database or specify ARITHMOS_DB. These examples assume the repository root. Choose fresh IDs and output names on subsequent runs.
-
-    arithmos init
-    arithmos project create example --file examples/newton.json --goal DISCOVER --profile ULTRA_LOW --budget 8
-    arithmos literature search example --query Hensel
-    arithmos implication search example
-    arithmos research start example --limit 4
-    arithmos checkpoint create example
-    arithmos packet example
-    arithmos research resume example
-    arithmos proof audit example
-    arithmos verify example
-    arithmos report example
-    arithmos export example --file result.zip
-    unzip result.zip -d replay
-    (cd replay && sha256sum -c SHA256SUMS && python -m arithmos.cli replay state.json)
-
-Skip verify if Lean is unavailable. Replay of a formal receipt requires the recorded toolchain. The proof checks divisibility by 14. The stronger fixed divisor 42 has an arithmetic certificate only. Inspect the Markdown report and the statement JSON before relying on either. Use examples/square.json for refutation and examples/cube.json for a proof using two divisors.
-
-## Input and command guide
-See `arithmos --help` and skills/arithmos/references/commands.md. IDs are 1–64 ASCII letters, digits, hyphens or underscores. Place --db before the command. A project accepts a JSON Statement with original and source required. Optional domain, assumptions, quantifiers and formal are descriptive. Use exactly one executable input, formula or task. For formula projects the following bounds apply. Coefficients have magnitude at most a million, degree at most 12, modulus 2–10000 and step 1–10000. Natural numbers include zero. Each formula means that modulus divides P(step k) for every natural k. Preserve different formulations as separate projects. There is no automatic prose translation.
-
-AUTO and SOLVE try local proofs before enumeration. DISCOVER adds a Newton coefficient calculation when a full period is at least degree plus one. REFUTE and experiment run force a scan. For AUDIT use proof audit, NOVELTY use novelty check and FORMALIZE use formalize after obtaining a result with experiment run. research resume restores the saved goal. Start and resume run a single synchronous slice. The explicit overnight policy can run many slices. PAUSED is resumable. STOPPED and EXHAUSTED are terminal. checkpoint restore ID --rev N appends a snapshot only at identical consumed coverage and cannot revive a stopped job. Uncommitted changes roll back on interruption.
-
-    arithmos project create a --file examples/recovery.json
-    arithmos project create b --file examples/square.json
-    arithmos campaign create trial --members a b --budget 10
-    arithmos campaign resume trial
-    arithmos campaign resume trial
-    arithmos campaign status trial
-
-Each campaign resume takes at most eight scan cases. Projects receive initial pilots, followed by evidence and cost scoring with oldest-first exploration every third decision by default. Campaigns and projects have separate scan budgets. Use only AUTO, SOLVE, DISCOVER or REFUTE projects in campaigns. Fixed small lemma checks, replay, verification and auditing are outside scan counts. Use arithmos config for slice limits. No hard memory, disk or model-token quota.
-
-## Validation
-Run `python -m unittest discover -s tests -v` then `arithmos benchmark`. Lean tests skip if unavailable. See evidence/ for actual run logs, reports, receipts and self-contained source bundles requiring the listed Python dependencies. The repository uses the MIT license. No remote publication is configured.
-
-
-## Additional workflows
-The full invocation guide is in skills/arithmos/references/extended.md. The primary interface remains the project Skill. For example, ask **$arithmos Test the Euler prime polynomial, look for a constructive counterexample and verify the formal refutation.** The equivalent CLI workflow follows.
-
-    arithmos project create euler --file examples/prime.json --strategy FRONTIER --budget 100
-    arithmos branch synthesize euler --claim factor
-    arithmos proof frontier euler --role adversary
-    arithmos research rank euler
-    arithmos research overnight euler --duration 1h --limit 100
-    arithmos experiment coverage euler
-    arithmos verify euler
-    arithmos publish prepare euler --file euler.zip
-    arithmos dashboard --file snapshot.html
-    arithmos backup --file snapshot.sqlite
-
-The first failing value in the scan is n=40. The method branch gives a different valid witness n=41. In the formal backend positivity and a proper divisor contradict universal primality. The Lean theorem refutes the universal statement. Minimality comes from the recorded scan. The original prose still needs human review.
-
-Use --strategy AUTO, FRONTIER, SYNTHESIZE, EXPERIMENTAL, ADVERSARIAL or EXHAUSTIVE. The last three force direct enumeration on divisibility targets. Case budgets never permit unchecked universal conclusions. The strategies command reports versioned policies and per-policy solver time and outcomes. To review a different strategy create a separate project from the same locked input. No strategy automatically rewrites the running software.
-
-For multi-step work use campaign overnight NAME --duration 4h --limit 500 with --explore-every N at campaign creation. Duration accepts positive integer seconds, minutes or hours up to 72 hours. No daemon is installed. Exit conditions are the deadline checked between slices, a terminal state, the worker case cap, low disk space or cancellation. In another shell targeting the same database issue research pause ID or campaign pause NAME for the active worker. Use resume for a single step or overnight to continue. Leases with no heartbeat for 60 seconds become stale. A caught interrupt rolls back the active transaction. A hard kill may require waiting for lease expiry. Avoid running overlapping campaigns on the same projects. Restore a backup by using --db snapshot.sqlite on the next invocation. Do not replace a live database. The database migrates its worker schema on first use.
-
-## Literature and evidence
-Research is offline by default. Explicit lookups send a public identifier to a fixed host and retain source hashes, timestamps, returned metadata and failures. Search queries match the offline cache. Remote records expire after 24 hours. Check novelty and repeat expired lookups before relying on them. Formal Conjectures registry labels may accompany incomplete declarations. No source label promotes a proof.
-
-    arithmos project create gb --file examples/goldbach.json --budget 10000 --profile HIGH
-    arithmos literature fetch gb --provider crossref --query 10.1090/S0025-5718-2013-02787-1
-    arithmos project create divisor --file examples/newton.json
-    arithmos literature fetch divisor --provider arxiv --query 1709.08026
-    arithmos literature search gb --query Goldbach
-    arithmos research overnight gb --duration 1h --limit 10000
-    arithmos novelty check gb
-
-The arXiv example above is a fixed-divisor survey illustrating the adapter. Use literature import ID --file reference.json for a Citation with name, url, version, location and statement. Manual sources require an HTTPS location. The public examples are already captured under evidence/continued. To inspect saved data copy benchmark.sqlite3 to a new location first. Use the included snapshot.html for a read-only view.
-
-Claims may include a formula in addition to text. The derived CHECKED field applies exclusively to that formula. Explicit assumptions, open obligations or pending dependencies block closure. The ledger shows dependent claims for review on refutation. Packet --claim includes the ancestor closure and full conditions. Proof frontier and branch commands coordinate the current model and retain candidate methods as unverified proposals.
-
-## Tools and optional evaluation
-Install TeX Live with LaTeX, geometry, xcolor, amsmath and T1 fonts for PDF generation. Source-only drafts work without pdflatex. The local dashboard needs a web browser. The snapshot contains all project statements and evidence, so keep it private. No analytics or submission service is included. Run python -m unittest discover -s tests -v from this directory.
-
-Only after authorizing separate calls, an authenticated Codex CLI can be tested with `arithmos paired --model MODEL_ID --limit 2`. Even limits from two through six bound the number of invocations. The first failure ends the run. Both arms use the same model, low effort, read-only session and 45-second subprocess timeout. The assisted arm receives a deterministic witness. The outcome measures answer extraction on public quadratic examples, with heavy contamination risk. It cannot establish general research effectiveness. The CLI must supply authentication itself. Do not place credentials in project files.
-
-## Autonomous laboratory and polynomial proof backend
-
-See [LABORATORIO.md](LABORATORIO.md) for the reproducible workflow, results and limits. The English Skill guide is [laboratory.md](skills/arithmos/references/laboratory.md). The new local generator can synthesize polynomial auxiliary functions, fit parameterized identities across projects and verify them. The project uses two pinned Lean releases. Keep Lean 4.12.0 on PATH for legacy tasks. Set ARITHMOS_LEAN24 to the executable of Lean 4.24.0 for map, identity and power_sum tasks. Run the full test suite with both available. Optional compiler tests skip when absent.
-
-    export ARITHMOS_LEAN24=/workspace/work/lean-4.24.0-linux/bin/lean
-    arithmos lab create series --generate 8 --generalize --budget 500 --profile HIGH
-    arithmos lab run series --duration 10m
-    arithmos lab status series
-    arithmos evolution evaluate
-
-The last command evaluates a candidate only. Approval and rollback are separate commands. Timing or token improvements cannot be inferred from search counts.
+Execute esse exemplo em uma missão ativa. Sem vagas o plano permanece local.
+A skill orienta chamadas de delegação nativa pelo coordenador. Não execute
+diretamente arquivos trazidos de missões ou de resultados de agentes.
