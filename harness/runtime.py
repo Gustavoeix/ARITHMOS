@@ -1,7 +1,8 @@
 from .store import Store, require, dump, sha
-from . import hive as h, engines as e, evolve
+from . import hive as h, engines as e, evolve, strategy, outline, discovery
 import time
 from .research import next_step
+from .discovery import attack, handoff, tractability
 from .memory import tournament, normalized
 
 
@@ -13,6 +14,21 @@ def execute(path, b, op, d=None):
             a.db.execute("BEGIN IMMEDIATE")
             s, events = a.replay(b)
             before = {k: dump(v) for k, v in s.items()}
+            if op == "tractability-status":
+                require(s.get("target"), "lock mission target first")
+                card = tractability.lookup(s, d["card"])
+                info = handoff.status(s, {"handoff": card["handoff"]})
+                decision = ("stale" if info["state"]=="stale_or_conflicted" else
+                            tractability.approval_status(s,info["handoff"],card,d.get("review")))
+                return {"card":card,"decision":decision,"closes_mission":False}
+            if op in handoff.QUERIES:
+                return handoff.execute(s, op, d, events[-1] if events else None)
+            if op in attack.QUERIES:
+                return attack.execute(s, op, d, events[-1] if events else None)
+            if op in ("disc-frontier", "disc-briefs"):
+                return discovery.read(s, d, op == "disc-briefs")
+            if op == "outline-input":
+                return outline.snapshot(s, events, d)
             if op == "checkpoint":
                 require(events)
                 scope = d.get("scope", "mission")
@@ -167,7 +183,38 @@ def execute(path, b, op, d=None):
                     elif r["status"] == "proved":
                         j["spec"]["progress"] = 1
                 elif op == "next":
-                    return next_step(s)
+                    plan = next_step(s)
+                    if "attack_portfolio" in d:
+                        plan["handoff"] = handoff.plan(s, d["attack_portfolio"])
+                    if "discovery_goal" in d:
+                        plan["discovery"] = discovery.read(s, {"goal": d["discovery_goal"]}, True)
+                    if "strategy_gap" in d:
+                        plan["strategy"] = strategy.recommend(s, d["strategy_gap"], d.get("strategy_route"))
+                    return plan
+                elif op in handoff.WRITES:
+                    out = handoff.execute(s, op, d, events[-1])
+                elif op == "tractability-draft":
+                    info=handoff.status(s, {"handoff":d["handoff"]})
+                    require(info["state"]=="next_lemma_ready_for_explicit_review","handoff not current")
+                    out=tractability.candidate(s,info["handoff"],d,events[-1])
+                elif op in attack.WRITES:
+                    if op == "attack-open":
+                        for (other,) in a.db.execute("SELECT branch FROM heads WHERE branch<>?", (b,)):
+                            require(not h.active(a.replay(other)[0]), "another branch holds native slots")
+                        linked = [row["id"] for key,row in s.items() if key.startswith(handoff.prefix(s))
+                                  and row.get("type")=="committed" and row.get("child")==d.get("lemma")]
+                        require(not linked or d.get("handoff") in linked,"staged child requires its tractability-reviewed handoff")
+                        if "handoff" in d:
+                            d = handoff.authorized_focus(s, d)
+                        else:
+                            require("tractability" not in d and "admission_receipt" not in d,"cannot self-attach admission")
+                    out = attack.execute(s, op, d, events[-1])
+                elif op in discovery.TYPES:
+                    out = discovery.create(s, op, d, events[-1])
+                elif op in ("strategy-gap", "strategy-route", "strategy-trial", "strategy-next"):
+                    out = strategy.execute(s, op, d, events[-1])
+                    if op == "strategy-next":
+                        return out
                 elif op == "target":
                     require(not s["target"] and d["statement"])
                     s["target"] = d
@@ -230,6 +277,11 @@ def execute(path, b, op, d=None):
                         out[k] = h.transition(s, k, "READY", {})["brief"]
                 elif op == "move":
                     require(d["to"] != "READY", "use schedule")
+                    job = s["j:" + d["id"]]
+                    if job["spec"].get("attack"):
+                        require(d["to"] != "COMPLETED", "use attack-submit for portfolio reports")
+                        if d["to"] == "RUNNING":
+                            attack.binding(s, job, d.get("native"), d.get("receipt"))
                     out = h.transition(s, d["id"], d["to"], d)
                 elif op == "import":
                     state = e.legacy(d["path"], d["original"])

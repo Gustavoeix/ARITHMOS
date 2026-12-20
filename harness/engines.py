@@ -27,7 +27,7 @@ def health():
     report = json.loads(result.stdout)
     require(report["version"] == "5.2.0")
     return dict(
-        version="6.0.0-rc1",
+        version=(ROOT / "VERSION").read_text().strip(),
         files=n,
         legacy=report["version"],
         verified=report["verified_files"],

@@ -9,7 +9,7 @@ def check(root):
         raise RuntimeError("Python >=3.10 required")
     import sqlite3, zlib
 
-    if (root / "VERSION").read_text().strip() != "6.0.0-rc1":
+    if (root / "VERSION").read_text().strip() != "6.0.0-rc1+tractability.1":
         raise RuntimeError("wrong version")
     files = json.loads((root / "manifest.json").read_text())
     for name, digest in files.items():

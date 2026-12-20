@@ -29,6 +29,11 @@ if __name__ == "__main__":
     d = json.loads(x.data)
     if op == "check":
         out = engines.health()
+    elif op == "outline":
+        from .outline import solve
+        from proofsearch import run, verify
+
+        out = solve(runtime.execute(x.db, x.b, "outline-input", d), run, verify)
     elif op == "benchmark":
         from benchmarks.compare import compare
 
