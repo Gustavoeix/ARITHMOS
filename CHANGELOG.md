@@ -1,3 +1,7 @@
+# 6.0.0-rc1+operators.1
+
+Três operadores executáveis de raciocínio: fortalecimento do escopo da indução, reserva exata para sobreposição e busca de junções de caminhos. Integração somente consultiva com obrigações exportadas. Sem treino de pesos ou mudanças no estado das missões.
+
 # 6.0.0-rc1
 
 Base integral em legacy, com os 100 arquivos conferidos contra o arquivo

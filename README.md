@@ -1,6 +1,6 @@
 # ARITHMOS 6.0 — Mathematical Research Harness
 
-**6.0.0-rc1+tractability.1** · Native. Adaptive. Multi-Agent. Persistent. Verifiable.
+**6.0.0-rc1+operators.1** · Native. Adaptive. Multi-Agent. Persistent. Verifiable.
 
 Camada de pesquisa para um coordenador no Codex ou ChatGPT. Não inclui modelo,
 serviço de inferência, daemon ou chaves. Requer Python 3.10+ com SQLite e zlib
@@ -116,3 +116,7 @@ promover hipóteses ou abrir uma nova execução automaticamente. Veja
 Esta versão exige [avaliação explícita de tratabilidade](TRACTABILITY.md)
 antes de gastar uma nova rodada num sublema vindo de handoff. A triagem
 não declara teoremas resolvidos e não confunde equivalência com ganho.
+
+## Operadores de raciocínio matemático
+
+[Três operações executáveis vindas do atlas de métodos](MATH-OPERATORS.md): fortalecer a indução, calcular a reserva de uma decomposição e juntar caminhos com verificação exata. Os operadores são locais e não encerram uma missão.

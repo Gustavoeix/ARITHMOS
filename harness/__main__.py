@@ -34,6 +34,17 @@ if __name__ == "__main__":
         from proofsearch import run, verify
 
         out = solve(runtime.execute(x.db, x.b, "outline-input", d), run, verify)
+
+    elif op == "operator":
+        from .math_operators.operator_cli import run
+        if set(d) != {"kind", "input"}:
+            p.error('operator data must contain kind and input')
+        out = run(d["kind"], d["input"])
+    elif op == "operator-plan":
+        from .math_operators.plan_operator import apply
+        if set(d) != {"plan", "request"}:
+            p.error('operator-plan data must contain plan and request')
+        out = apply(d["plan"], d["request"])
     elif op == "benchmark":
         from benchmarks.compare import compare
 
