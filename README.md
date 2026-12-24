@@ -120,3 +120,7 @@ não declara teoremas resolvidos e não confunde equivalência com ganho.
 ## Operadores de raciocínio matemático
 
 [Três operações executáveis vindas do atlas de métodos](MATH-OPERATORS.md): fortalecer a indução, calcular a reserva de uma decomposição e juntar caminhos com verificação exata. Os operadores são locais e não encerram uma missão.
+
+## Licença
+
+O ARITHMOS é um projeto de código aberto sob a [Licença Apache 2.0](LICENSE). Materiais de terceiros permanecem sujeitos às respectivas licenças.
